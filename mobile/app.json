@@ -24,6 +24,12 @@
     },
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ff8e5680-f2e5-4456-b7b3-1d9b94af7c7f"
+      }
+    },
+    "owner": "clitustsai"
   }
 }
