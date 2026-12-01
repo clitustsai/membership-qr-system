@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 // PRODUCTION: Thay RENDER_URL bằng URL thật từ Render.com
 // Ví dụ: 'https://membership-qr-backend.onrender.com'
 // ============================================================
-const RENDER_BACKEND_URL = 'https://membership-qr-backend.onrender.com';
+const RENDER_BACKEND_URL = 'https://membership-qr-system.onrender.com';
 
 // Tự động chọn URL theo môi trường
 const getApiUrl = (): string => {
