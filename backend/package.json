@@ -5,8 +5,8 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "build": "echo 'No build step needed'",
+    "start": "node --import tsx/esm src/index.ts",
     "dev": "tsx watch src/index.ts",
     "seed": "tsx src/db/seed.ts",
     "test": "node test-backend.js"
