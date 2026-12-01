@@ -5,6 +5,9 @@ import { AuthTokenPayload, UserRole } from '../types/index.js';
 
 export interface AuthenticatedRequest extends Request {
   user?: AuthTokenPayload;
+  body: any;
+  params: any;
+  query: any;
 }
 
 export function authenticateJwt(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
