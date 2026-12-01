@@ -1,0 +1,189 @@
+import { Request, Response, NextFunction } from 'express';
+import { AdminService } from './admin.service.js';
+import { AuthenticatedRequest } from '../../middleware/auth.js';
+
+const adminService = new AdminService();
+
+export class AdminController {
+  async getMetrics(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.getMetrics();
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getMerchants(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.getMerchantsWithBranches();
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getUsers(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { search } = req.query;
+      const data = await adminService.getUsers(search as string);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async createManagedUser(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.createManagedUser(req.user?.userId, req.body);
+      res.status(201).json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async assignUserRole(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.params.userId as string;
+      const data = await adminService.assignUserRole(req.user?.userId, userId, req.body);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async revokeRoleAssignment(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const roleId = req.params.roleId as string;
+      const data = await adminService.revokeRoleAssignment(req.user?.userId, roleId);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateUserStatus(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.params.userId as string;
+      const { status } = req.body;
+      const data = await adminService.updateUserStatus(req.user?.userId, userId, status);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getPackages(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.getAllPackages();
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async createPackage(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.createPackage(req.user?.userId, req.body);
+      res.status(201).json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updatePackage(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params.id as string;
+      const data = await adminService.updatePackage(req.user?.userId, id, req.body);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getCommissionRules(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.getCommissionRules();
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async createCommissionRule(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.createCommissionRule(req.user?.userId, req.body);
+      res.status(201).json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateCommissionRule(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params.id as string;
+      const data = await adminService.updateCommissionRule(req.user?.userId, id, req.body);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getSettlementBatches(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.getSettlementBatches();
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async createSettlementBatch(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { merchant_id, period_start, period_end } = req.body;
+      const data = await adminService.createSettlementBatch(req.user?.userId, merchant_id, period_start, period_end);
+      res.status(201).json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async submitSettlement(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params.id as string;
+      const data = await adminService.transitionSettlementBatch(req.user?.userId, id, 'SUBMITTED', req.body?.audit_note);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async approveSettlement(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params.id as string;
+      const data = await adminService.transitionSettlementBatch(req.user?.userId, id, 'APPROVED', req.body?.audit_note);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async rejectSettlement(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params.id as string;
+      const data = await adminService.transitionSettlementBatch(req.user?.userId, id, 'REJECTED', req.body?.audit_note);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async getFullLedger(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.getFullLedger();
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+}

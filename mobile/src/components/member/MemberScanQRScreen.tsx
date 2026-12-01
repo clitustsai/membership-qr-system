@@ -1,0 +1,356 @@
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Radius, Spacing } from '../../constants/theme';
+import { useApp } from '../../context/AppContext';
+import { SafeContainer } from '../common/SafeContainer';
+import { Header } from '../common/Header';
+import { Api } from '../../services/api';
+
+export const MemberScanQRScreen: React.FC = () => {
+  const { t, goBack, navigateTo, showToast } = useApp();
+  const [torchOn, setTorchOn] = useState(false);
+
+  const [sampleVenues, setSampleVenues] = useState([
+    {
+      id: 'b1',
+      name: 'Nhà Hàng Hoàng Yến Cuisine',
+      branchName: 'Chi nhánh Quận 1',
+      token: 'BRANCH_QR:hoang_yen_q1',
+      amount: 850000,
+      category: 'Ẩm thực',
+    },
+    {
+      id: 'b2',
+      name: 'Kingdom KTV Luxury',
+      branchName: 'Chi nhánh Trung Tâm',
+      token: 'BRANCH_QR:kingdom_ktv_hbt',
+      amount: 1450000,
+      category: 'KTV',
+    },
+    {
+      id: 'b3',
+      name: 'An Nam Traditional Spa',
+      branchName: 'Chi nhánh Thảo Điền',
+      token: 'BRANCH_QR:annam_spa_td',
+      amount: 600000,
+      category: 'Massage',
+    },
+  ]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const merchants = await Api.getMerchants();
+        if (Array.isArray(merchants) && merchants.length > 0) {
+          const allBranches = merchants.flatMap((m) =>
+            (m.branches || []).map((b) => ({ ...b, merchantName: m.name }))
+          );
+          setSampleVenues((prev) =>
+            prev.map((v) => {
+              const matched = allBranches.find((b) => b.counterQrToken === v.token);
+              return matched
+                ? {
+                    ...v,
+                    id: matched.id,
+                    name: matched.merchantName || v.name,
+                    branchName: matched.name || v.branchName,
+                  }
+                : v;
+            })
+          );
+        }
+      } catch {
+        // Keep defaults
+      }
+    })();
+  }, []);
+
+  const handleSimulateScan = (venue: typeof sampleVenues[0]) => {
+    showToast(`Đã nhận diện mã QR: ${venue.name}`, 'success');
+    navigateTo('B10_CONFIRM_PAY', {
+      venue,
+      originalAmount: venue.amount,
+      branchId: venue.id,
+      merchantName: venue.name,
+      branchName: venue.branchName,
+    });
+  };
+
+  return (
+    <SafeContainer backgroundColor={Colors.surfaceInverse} statusBarStyle="light">
+      <Header
+        title="Quét mã thanh toán"
+        showBack
+        onBack={goBack}
+        variant="dark"
+        rightAction={
+          <TouchableOpacity
+            onPress={() => {
+              setTorchOn(!torchOn);
+              showToast(torchOn ? 'Đã tắt đèn pin' : 'Đã bật đèn pin', 'info');
+            }}
+            style={[styles.torchIconBtn, torchOn && styles.torchIconBtnActive]}
+          >
+            <Ionicons
+              name={torchOn ? 'flash' : 'flash-outline'}
+              size={20}
+              color={torchOn ? Colors.onTertiary : Colors.onPrimary}
+            />
+          </TouchableOpacity>
+        }
+      />
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Stitch B09 Square Scan Window with Gold Corner Markers */}
+        <View style={styles.viewfinderSection}>
+          <View style={styles.viewfinderBox}>
+            <View style={[styles.corner, styles.cornerTL]} />
+            <View style={[styles.corner, styles.cornerTR]} />
+            <View style={[styles.corner, styles.cornerBL]} />
+            <View style={[styles.corner, styles.cornerBR]} />
+
+            <View style={styles.scanLine} />
+            <Ionicons name="qr-code-outline" size={56} color="rgba(220, 239, 233, 0.25)" />
+          </View>
+
+          <Text style={styles.scanHeadline}>Đưa mã QR của cơ sở vào khung hình</Text>
+          <Text style={styles.scanSub}>{t.scanHint}</Text>
+        </View>
+
+        {/* Sample Counter QRs for 1-tap Demo */}
+        <View style={styles.sampleSection}>
+          <Text style={styles.sampleTitle}>{t.sampleVenues}</Text>
+          <View style={styles.sampleList}>
+            {sampleVenues.map((v) => (
+              <TouchableOpacity
+                key={v.id}
+                onPress={() => handleSimulateScan(v)}
+                activeOpacity={0.85}
+                style={styles.sampleCard}
+              >
+                <View style={styles.sampleLeft}>
+                  <View style={styles.sampleTopRow}>
+                    <Text style={styles.sampleName} numberOfLines={1}>
+                      {v.name}
+                    </Text>
+                    <View style={styles.sampleCategoryPill}>
+                      <Text style={styles.sampleCategoryText}>{v.category}</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.sampleBranch}>{v.branchName}</Text>
+                  <Text style={styles.sampleAmount}>
+                    {v.amount.toLocaleString('vi-VN')} đ
+                  </Text>
+                </View>
+                <View style={styles.scanSimulateBadge}>
+                  <Ionicons name="scan" size={16} color={Colors.onPrimary} />
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Stitch B09 Bottom Controls */}
+        <View style={styles.footerControls}>
+          <TouchableOpacity
+            onPress={() => navigateTo('B16_MY_QR')}
+            activeOpacity={0.85}
+            style={styles.switchMyQrBtn}
+          >
+            <Ionicons name="qr-code-outline" size={20} color={Colors.onPrimary} />
+            <Text style={styles.switchMyQrText}>Chuyển sang Mã thanh toán của tôi</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.securityCaption}>
+            Hệ thống chỉ trừ tiền sau khi bạn xem chi tiết và xác nhận bằng PIN
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeContainer>
+  );
+};
+
+const styles = StyleSheet.create({
+  scrollContent: {
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.lg,
+    paddingBottom: Spacing.xxxl,
+    gap: 24,
+  },
+  torchIconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  torchIconBtnActive: {
+    backgroundColor: Colors.tertiaryGold,
+  },
+
+  viewfinderSection: {
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+    gap: 14,
+  },
+  viewfinderBox: {
+    width: 248,
+    height: 248,
+    borderRadius: Radius.xl,
+    borderWidth: 2,
+    borderColor: 'rgba(220, 239, 233, 0.35)',
+    backgroundColor: '#192723',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  corner: {
+    position: 'absolute',
+    width: 32,
+    height: 32,
+    borderColor: Colors.tertiaryGold,
+  },
+  cornerTL: {
+    top: -2,
+    left: -2,
+    borderTopWidth: 4,
+    borderLeftWidth: 4,
+    borderTopLeftRadius: Radius.lg,
+  },
+  cornerTR: {
+    top: -2,
+    right: -2,
+    borderTopWidth: 4,
+    borderRightWidth: 4,
+    borderTopRightRadius: Radius.lg,
+  },
+  cornerBL: {
+    bottom: -2,
+    left: -2,
+    borderBottomWidth: 4,
+    borderLeftWidth: 4,
+    borderBottomLeftRadius: Radius.lg,
+  },
+  cornerBR: {
+    bottom: -2,
+    right: -2,
+    borderBottomWidth: 4,
+    borderRightWidth: 4,
+    borderBottomRightRadius: Radius.lg,
+  },
+  scanLine: {
+    position: 'absolute',
+    width: 204,
+    height: 2,
+    backgroundColor: Colors.tertiaryGold,
+  },
+  scanHeadline: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: Colors.onPrimary,
+    textAlign: 'center',
+  },
+  scanSub: {
+    fontSize: 12,
+    color: Colors.primaryContainer,
+    textAlign: 'center',
+    maxWidth: 280,
+  },
+
+  sampleSection: {
+    gap: 10,
+  },
+  sampleTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.primaryContainer,
+  },
+  sampleList: {
+    gap: 10,
+  },
+  sampleCard: {
+    backgroundColor: '#192723',
+    borderWidth: 1,
+    borderColor: '#29403A',
+    borderRadius: Radius.lg,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  sampleLeft: {
+    flex: 1,
+    gap: 3,
+  },
+  sampleTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  sampleName: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.onPrimary,
+  },
+  sampleCategoryPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.goldContainer,
+  },
+  sampleCategoryText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: Colors.onTertiary,
+  },
+  sampleBranch: {
+    fontSize: 12,
+    color: Colors.primaryContainer,
+  },
+  sampleAmount: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.tertiaryGold,
+    fontVariant: ['tabular-nums'],
+    marginTop: 2,
+  },
+  scanSimulateBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  footerControls: {
+    gap: 12,
+  },
+  switchMyQrBtn: {
+    minHeight: 48,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+  },
+  switchMyQrText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.onPrimary,
+  },
+  securityCaption: {
+    fontSize: 12,
+    color: Colors.primaryContainer,
+    textAlign: 'center',
+  },
+});

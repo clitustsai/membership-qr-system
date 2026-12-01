@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B09 — Quét mã QR cơ sở</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#154C43',
+        'primary-hover': '#0F3D36',
+        'primary-container': '#DCEFE9',
+        'on-primary': '#FFFFFF',
+        'secondary': '#2D7567',
+        'secondary-container': '#E6F3EF',
+        'tertiary': '#C6A56B',
+        'tertiary-container': '#F4EBDD',
+        'on-tertiary': '#342817',
+        'background': '#F6F7F4',
+        'surface': '#FFFFFF',
+        'surface-muted': '#EEF2EF',
+        'surface-inverse': '#152622',
+        'text-primary': '#182824',
+        'text-secondary': '#66766F',
+        'text-tertiary': '#87948E',
+        'border': '#DFE7E2',
+        'border-strong': '#C8D4CE',
+        'success': '#1D8157',
+        'success-container': '#E2F4E9',
+        'warning': '#A96E18',
+        'warning-container': '#FFF2D9',
+        'error': '#B83D43',
+        'error-container': '#FCE8E8',
+        'info': '#326A9B',
+        'info-container': '#E8F1FA',
+        'light-page': '#F6F7F4',
+        'light-surface': '#FFFFFF',
+        'light-elevated': '#FFFFFF',
+        'light-text': '#182824',
+        'light-text-muted': '#66766F',
+        'dark-page': '#111B18',
+        'dark-surface': '#192723',
+        'dark-elevated': '#22332D',
+        'dark-text': '#F0F5F1',
+        'dark-text-muted': '#AAB9B1',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        '1': '4px',
+        '2': '8px',
+        '3': '12px',
+        '4': '16px',
+        '5': '20px',
+        '6': '24px',
+        '8': '32px',
+        '10': '40px',
+        '12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h1': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h2': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h3': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'numeric': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['32px', { lineHeight: '1.2', fontWeight: '700' }],
+        'h1': ['28px', { lineHeight: '1.25', fontWeight: '700' }],
+        'h2': ['24px', { lineHeight: '1.3', fontWeight: '650' }],
+        'h3': ['20px', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.35', fontWeight: '600' }],
+        'numeric-xl': ['28px', { lineHeight: '1.2', fontWeight: '700' }],
+        'numeric-lg': ['20px', { lineHeight: '1.25', fontWeight: '650' }],
+      },
+      transitionDuration: {
+        'instant': '100ms',
+        'quick': '160ms',
+        'standard': '220ms',
+        'modal': '260ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'quick': '0ms',
+        'standard': '0ms',
+        'modal': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'ease-out',
+        'quick': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'modal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface-inverse text-on-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface-inverse flex flex-col justify-between p-5" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Camera Bar -->
+    <header class="flex items-center justify-between gap-3 pt-2">
+      <button data-component-id="button-icon-dark" data-component-type="button" data-component-variant="icon" type="button" aria-label="Quay lại" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-primary text-on-primary hover:bg-primary-hover shrink-0">
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+      <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-primary">Quét mã thanh toán</h1>
+      <button id="torch-btn" type="button" aria-label="Bật đèn pin" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-primary text-on-primary hover:bg-primary-hover shrink-0">
+        <i data-lucide="flashlight" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- High-Contrast Square Scan Window -->
+    <main class="flex flex-col items-center justify-center gap-6 my-auto py-8">
+      <div class="relative w-64 h-64 rounded-xl border-2 border-primary-container bg-dark-surface flex items-center justify-center">
+        <!-- Corner Markers -->
+        <span class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-tertiary rounded-tl-lg"></span>
+        <span class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-tertiary rounded-tr-lg"></span>
+        <span class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-tertiary rounded-bl-lg"></span>
+        <span class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-tertiary rounded-br-lg"></span>
+
+        <!-- Subtle Scan Line -->
+        <div class="w-52 h-0.5 bg-tertiary"></div>
+      </div>
+
+      <div class="text-center flex flex-col gap-2 max-w-xs">
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary">Đưa mã QR của cơ sở vào khung hình</p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-container">Hỗ trợ mã QR động tại quầy Nhà hàng, KTV và Massage</p>
+      </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="flex flex-col gap-3 pb-4">
+      <button type="button" class="w-full min-h-[48px] px-4 rounded-md bg-primary text-on-primary font-label text-label-md flex items-center justify-center gap-2 hover:bg-primary-hover">
+        <i data-lucide="qr-code" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md">Chuyển sang Mã thanh toán của tôi</span>
+      </button>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-container text-center">
+        Hệ thống chỉ trừ tiền sau khi bạn xem chi tiết và xác nhận bằng PIN
+      </p>
+    </footer>
+  </div>
+
+
+</body></html>

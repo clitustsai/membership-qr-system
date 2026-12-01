@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B02 — Nạp tiền vào ví</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#154C43',
+        'primary-hover': '#0F3D36',
+        'primary-container': '#DCEFE9',
+        'on-primary': '#FFFFFF',
+        'secondary': '#2D7567',
+        'secondary-container': '#E6F3EF',
+        'tertiary': '#C6A56B',
+        'tertiary-container': '#F4EBDD',
+        'on-tertiary': '#342817',
+        'background': '#F6F7F4',
+        'surface': '#FFFFFF',
+        'surface-muted': '#EEF2EF',
+        'surface-inverse': '#152622',
+        'text-primary': '#182824',
+        'text-secondary': '#66766F',
+        'text-tertiary': '#87948E',
+        'border': '#DFE7E2',
+        'border-strong': '#C8D4CE',
+        'success': '#1D8157',
+        'success-container': '#E2F4E9',
+        'warning': '#A96E18',
+        'warning-container': '#FFF2D9',
+        'error': '#B83D43',
+        'error-container': '#FCE8E8',
+        'info': '#326A9B',
+        'info-container': '#E8F1FA',
+        'light-page': '#F6F7F4',
+        'light-surface': '#FFFFFF',
+        'light-elevated': '#FFFFFF',
+        'light-text': '#182824',
+        'light-text-muted': '#66766F',
+        'dark-page': '#111B18',
+        'dark-surface': '#192723',
+        'dark-elevated': '#22332D',
+        'dark-text': '#F0F5F1',
+        'dark-text-muted': '#AAB9B1',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        '1': '4px',
+        '2': '8px',
+        '3': '12px',
+        '4': '16px',
+        '5': '20px',
+        '6': '24px',
+        '8': '32px',
+        '10': '40px',
+        '12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h1': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h2': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h3': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'numeric': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['32px', { lineHeight: '1.2', fontWeight: '700' }],
+        'h1': ['28px', { lineHeight: '1.25', fontWeight: '700' }],
+        'h2': ['24px', { lineHeight: '1.3', fontWeight: '650' }],
+        'h3': ['20px', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.35', fontWeight: '600' }],
+        'numeric-xl': ['28px', { lineHeight: '1.2', fontWeight: '700' }],
+        'numeric-lg': ['20px', { lineHeight: '1.25', fontWeight: '650' }],
+      },
+      transitionDuration: {
+        'instant': '100ms',
+        'quick': '160ms',
+        'standard': '220ms',
+        'modal': '260ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'quick': '0ms',
+        'standard': '0ms',
+        'modal': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'ease-out',
+        'quick': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'modal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col justify-between pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Task Header -->
+    <header class="px-5 py-4 bg-background border-b border-border flex items-center justify-between gap-3 sticky top-0 z-20">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Quay lại" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-surface border border-border text-text-primary hover:bg-surface-muted">
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+      <h1 data-design-text-token="h3" class="font-h3 text-h3 text-text-primary">Nạp tiền</h1>
+      <span class="w-11" aria-hidden="true"></span>
+    </header>
+
+    <main class="px-5 py-5 flex flex-col gap-6">
+      <!-- Compact Current Balance -->
+      <section class="bg-surface border border-border rounded-lg p-4 flex items-center justify-between gap-3 shadow-[0_4px_16px_rgba(21,76,67,0.05)]">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center">
+            <i data-lucide="wallet" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Số dư khả dụng hiện tại</p>
+            <p data-design-text-token="title-md" class="font-numeric text-title-md text-text-primary tabular-nums">2.500.000 đ</p>
+          </div>
+        </div>
+        <span data-design-text-token="body-sm" class="px-2.5 py-1 rounded-pill bg-surface-muted text-text-primary font-label text-body-sm">VND</span>
+      </section>
+
+      <!-- Package Selection -->
+      <section aria-label="Chọn gói nạp phù hợp" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-text-primary">Chọn gói nạp phù hợp</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Dữ liệu ví dụ</span>
+        </div>
+
+        <div id="package-list" class="grid grid-cols-1 gap-3">
+          <!-- Package 1 -->
+          <button type="button" data-amount="200.000 đ" class="package-card text-left bg-surface border border-border rounded-lg p-4 flex items-center justify-between gap-3 hover:border-border-strong transition-all duration-instant">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Gói Khởi đầu</span>
+              <span data-design-text-token="numeric-lg" class="font-numeric text-numeric-lg text-text-primary tabular-nums">200.000 đ</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Tổng giá trị sử dụng: 200.000 đ</span>
+            </div>
+            <span class="w-5 h-5 rounded-pill border-2 border-border-strong shrink-0"></span>
+          </button>
+
+          <!-- Package 2 -->
+          <button type="button" data-amount="500.000 đ" class="package-card text-left bg-surface border border-border rounded-lg p-4 flex items-center justify-between gap-3 hover:border-border-strong transition-all duration-instant">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Gói Phổ thông</span>
+              <span data-design-text-token="numeric-lg" class="font-numeric text-numeric-lg text-text-primary tabular-nums">500.000 đ</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary">Ưu đãi riêng (Ví dụ): +20.000 đ</span>
+            </div>
+            <span class="w-5 h-5 rounded-pill border-2 border-border-strong shrink-0"></span>
+          </button>
+
+          <!-- Package 3 (Selected) -->
+          <button type="button" data-amount="1.000.000 đ" aria-pressed="true" class="package-card text-left bg-secondary-container border-2 border-primary rounded-lg p-4 flex items-center justify-between gap-3 shadow-[0_4px_16px_rgba(21,76,67,0.08)] transition-all duration-instant">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Gói Tiêu chuẩn</span>
+                <span data-design-text-token="body-sm" class="px-2 py-0.5 rounded-pill bg-tertiary-container text-on-tertiary font-label text-body-sm">Phổ biến</span>
+              </div>
+              <span data-design-text-token="numeric-lg" class="font-numeric text-numeric-lg text-primary tabular-nums">1.000.000 đ</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Ưu đãi riêng (Ví dụ): +50.000 đ · Tổng: 1.050.000 đ</span>
+            </div>
+            <span class="w-5 h-5 rounded-pill bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            </span>
+          </button>
+
+          <!-- Package 4 -->
+          <button type="button" data-amount="2.000.000 đ" class="package-card text-left bg-surface border border-border rounded-lg p-4 flex items-center justify-between gap-3 hover:border-border-strong transition-all duration-instant">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Gói Cao cấp</span>
+              <span data-design-text-token="numeric-lg" class="font-numeric text-numeric-lg text-text-primary tabular-nums">2.000.000 đ</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-secondary">Ưu đãi riêng (Ví dụ): +120.000 đ · Tổng: 2.120.000 đ</span>
+            </div>
+            <span class="w-5 h-5 rounded-pill border-2 border-border-strong shrink-0"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Transparency & Terms Note -->
+      <section class="bg-surface-muted border border-border rounded-md p-4 flex items-start gap-3">
+        <i data-lucide="shield-check" class="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">
+          Tiền ưu đãi được hạch toán tách biệt với số dư tiền nạp. Số dư ví chỉ được cập nhật sau khi cổng thanh toán xác nhận giao dịch thành công.
+        </p>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom CTA -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-surface border-t border-border p-4 z-30">
+      <button id="topup-continue-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[52px] px-5 bg-primary text-on-primary rounded-md font-label text-label-md hover:bg-primary-hover active:scale-[0.98] transition-all duration-instant">
+        <span data-design-text-token="label-md">Tiếp tục thanh toán · 1.000.000 đ</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var cards = document.querySelectorAll('.package-card');
+      var cta = document.getElementById('topup-continue-btn');
+      cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          cards.forEach(function (c) {
+            c.classList.remove('bg-secondary-container', 'border-2', 'border-primary');
+            c.classList.add('bg-surface', 'border', 'border-border');
+            c.setAttribute('aria-pressed', 'false');
+          });
+          card.classList.remove('bg-surface', 'border', 'border-border');
+          card.classList.add('bg-secondary-container', 'border-2', 'border-primary');
+          card.setAttribute('aria-pressed', 'true');
+          var amt = card.getAttribute('data-amount');
+          if (cta && amt) {
+            cta.querySelector('span').textContent = 'Tiếp tục thanh toán · ' + amt;
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

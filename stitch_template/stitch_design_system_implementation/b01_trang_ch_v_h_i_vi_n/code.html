@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B01 — Trang chủ &amp; Ví hội viên</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#154C43',
+        'primary-hover': '#0F3D36',
+        'primary-container': '#DCEFE9',
+        'on-primary': '#FFFFFF',
+        'secondary': '#2D7567',
+        'secondary-container': '#E6F3EF',
+        'tertiary': '#C6A56B',
+        'tertiary-container': '#F4EBDD',
+        'on-tertiary': '#342817',
+        'background': '#F6F7F4',
+        'surface': '#FFFFFF',
+        'surface-muted': '#EEF2EF',
+        'surface-inverse': '#152622',
+        'text-primary': '#182824',
+        'text-secondary': '#66766F',
+        'text-tertiary': '#87948E',
+        'border': '#DFE7E2',
+        'border-strong': '#C8D4CE',
+        'success': '#1D8157',
+        'success-container': '#E2F4E9',
+        'warning': '#A96E18',
+        'warning-container': '#FFF2D9',
+        'error': '#B83D43',
+        'error-container': '#FCE8E8',
+        'info': '#326A9B',
+        'info-container': '#E8F1FA',
+        'light-page': '#F6F7F4',
+        'light-surface': '#FFFFFF',
+        'light-elevated': '#FFFFFF',
+        'light-text': '#182824',
+        'light-text-muted': '#66766F',
+        'dark-page': '#111B18',
+        'dark-surface': '#192723',
+        'dark-elevated': '#22332D',
+        'dark-text': '#F0F5F1',
+        'dark-text-muted': '#AAB9B1',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        '1': '4px',
+        '2': '8px',
+        '3': '12px',
+        '4': '16px',
+        '5': '20px',
+        '6': '24px',
+        '8': '32px',
+        '10': '40px',
+        '12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h1': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h2': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h3': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'numeric': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['32px', { lineHeight: '1.2', fontWeight: '700' }],
+        'h1': ['28px', { lineHeight: '1.25', fontWeight: '700' }],
+        'h2': ['24px', { lineHeight: '1.3', fontWeight: '650' }],
+        'h3': ['20px', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.35', fontWeight: '600' }],
+        'numeric-xl': ['28px', { lineHeight: '1.2', fontWeight: '700' }],
+        'numeric-lg': ['20px', { lineHeight: '1.25', fontWeight: '650' }],
+      },
+      transitionDuration: {
+        'instant': '100ms',
+        'quick': '160ms',
+        'standard': '220ms',
+        'modal': '260ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'quick': '0ms',
+        'standard': '0ms',
+        'modal': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'ease-out',
+        'quick': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'modal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="px-5 pt-4 pb-3 flex items-center justify-between gap-2 bg-background sticky top-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-pill bg-primary-container text-primary flex items-center justify-center font-title text-title-md shrink-0">
+          <span data-design-text-token="title-md">MA</span>
+        </div>
+        <div class="min-w-0">
+          <p data-i18n="greeting" data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">Xin chào · Hội viên</p>
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-text-primary">Minh Anh</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div role="group" aria-label="Chọn ngôn ngữ" class="inline-flex items-center bg-surface border border-border rounded-pill p-0.5 shrink-0">
+          <button type="button" data-lang="vi" class="lang-btn px-2 py-1 rounded-pill bg-primary text-on-primary font-label text-body-sm">VI</button>
+          <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-pill text-text-primary hover:bg-surface-muted font-label text-body-sm">EN</button>
+          <button type="button" data-lang="zh" class="lang-btn px-2 py-1 rounded-pill text-text-primary hover:bg-surface-muted font-label text-body-sm">中</button>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Thông báo" class="relative inline-flex items-center justify-center w-11 h-11 rounded-md bg-surface border border-border text-text-primary transition-colors duration-instant hover:bg-surface-muted">
+          <i data-lucide="bell" class="w-5 h-5" aria-hidden="true"></i>
+          <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-pill bg-error"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-5 flex flex-col gap-6">
+      <!-- Wallet Balance Hero Card -->
+      <section aria-label="Ví hội viên">
+        <article data-component-id="card-wallet" data-component-type="card" data-component-variant="filled" class="bg-primary text-on-primary rounded-lg p-5 shadow-[0_4px_16px_rgba(21,76,67,0.14)] flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="wallet" class="w-4 h-4 text-primary-container" aria-hidden="true"></i>
+              <span data-i18n="balanceLabel" data-design-text-token="label-md" class="font-label text-label-md text-primary-container">Số dư khả dụng</span>
+            </div>
+            <button id="toggle-balance-btn" type="button" aria-label="Ẩn hoặc hiện số dư" class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-primary-container hover:bg-primary-hover transition-colors duration-instant">
+              <i id="toggle-balance-icon" data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-3">
+            <div>
+              <p id="wallet-balance-value" data-design-text-token="numeric-xl" class="font-numeric text-numeric-xl text-on-primary tabular-nums">2.500.000 đ</p>
+              <p id="wallet-bonus-value" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-container mt-1 tabular-nums">Ưu đãi riêng: 150.000 đ</p>
+            </div>
+            <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 bg-tertiary-container text-on-tertiary rounded-md font-label text-label-md shrink-0 transition-transform duration-instant active:scale-[0.98]">
+              <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-i18n="topup" data-design-text-token="label-md">Nạp tiền</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Quick Actions -->
+      <section aria-label="Thao tác nhanh" class="grid grid-cols-3 gap-3">
+        <button data-component-id="button-quick-scan" data-component-type="button" data-component-variant="primary" type="button" class="bg-surface border border-border rounded-lg p-3 flex flex-col items-center justify-center gap-2 min-h-[88px] shadow-[0_4px_16px_rgba(21,76,67,0.05)] hover:border-border-strong active:scale-[0.98] transition-all duration-instant">
+          <span class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center">
+            <i data-lucide="scan-line" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span data-i18n="scan" data-design-text-token="label-md" class="font-label text-label-md text-text-primary text-center">Quét mã</span>
+        </button>
+
+        <button data-component-id="button-quick-qr" data-component-type="button" data-component-variant="secondary" type="button" class="bg-surface border border-border rounded-lg p-3 flex flex-col items-center justify-center gap-2 min-h-[88px] shadow-[0_4px_16px_rgba(21,76,67,0.05)] hover:border-border-strong active:scale-[0.98] transition-all duration-instant">
+          <span class="w-10 h-10 rounded-md bg-secondary-container text-primary flex items-center justify-center">
+            <i data-lucide="qr-code" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span data-i18n="myQr" data-design-text-token="label-md" class="font-label text-label-md text-text-primary text-center">Mã QR</span>
+        </button>
+
+        <button data-component-id="button-quick-discover" data-component-type="button" data-component-variant="secondary" type="button" class="bg-surface border border-border rounded-lg p-3 flex flex-col items-center justify-center gap-2 min-h-[88px] shadow-[0_4px_16px_rgba(21,76,67,0.05)] hover:border-border-strong active:scale-[0.98] transition-all duration-instant">
+          <span class="w-10 h-10 rounded-md bg-tertiary-container text-on-tertiary flex items-center justify-center">
+            <i data-lucide="compass" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span data-i18n="discover" data-design-text-token="label-md" class="font-label text-label-md text-text-primary text-center">Tìm cơ sở</span>
+        </button>
+      </section>
+
+      <!-- Category Discovery -->
+      <section aria-label="Khám phá cơ sở" class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-i18n="exploreTitle" data-design-text-token="h3" class="font-h3 text-h3 text-text-primary">Khám phá cơ sở</h2>
+          <a href="#discover" data-i18n="seeAll" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Xem tất cả</a>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 min-h-10 rounded-pill bg-primary text-on-primary font-label text-label-md shrink-0">
+            <i data-lucide="utensils" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">Nhà hàng</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 min-h-10 rounded-pill bg-surface border border-border text-text-primary font-label text-label-md shrink-0 hover:bg-surface-muted">
+            <i data-lucide="mic" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">KTV</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 min-h-10 rounded-pill bg-surface border border-border text-text-primary font-label text-label-md shrink-0 hover:bg-surface-muted">
+            <i data-lucide="sparkles" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">Massage</span>
+          </button>
+        </div>
+
+        <!-- Featured Merchant Cards -->
+        <div class="grid grid-cols-1 gap-4">
+          <!-- COMPONENT: card-interactive -->
+          <a href="#merchant-sen-viet" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-border rounded-lg overflow-hidden shadow-[0_4px_16px_rgba(21,76,67,0.05)] transition-all duration-quick hover:border-border-strong block">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDeNW8ToXDURzCD0Xk4um4xj67Zj8UZC9F890pHSEbXAmAElvF9-nGYoap_wyzcUK3VHu9rFdBZJBbZbMtV9Fl0jfRQD4M-ebzoRCfCCsY8x5CZRhLk1ChHjFSvbqTWP5JF8HJdpBMak1H5BBhRQ32lIe6UZkW4lHVug8PB4vNNXkx4ofgyIcRaeR0mk29KSDeOp7VAqphBxYdlJwV91VccoBtm87D5VAezFPcHhTVrfH3IdVfp5zRZAQsrfl6S" alt="Nhà hàng Sen Việt" class="w-full aspect-video object-cover">
+            <div class="p-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-text-primary">Nhà hàng Sen Việt</h3>
+                <span data-design-text-token="body-sm" class="px-2.5 py-1 rounded-pill bg-secondary-container text-primary font-label text-body-sm shrink-0">Nhà hàng</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">45 Lê Lợi, Phường Bến Nghé, Quận 1, TP.HCM</p>
+            </div>
+          </a>
+
+          <div class="grid grid-cols-2 gap-3">
+            <a href="#merchant-jade-ktv" data-component-id="card-interactive-compact" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-border rounded-lg overflow-hidden shadow-[0_4px_16px_rgba(21,76,67,0.05)] transition-all duration-quick hover:border-border-strong block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB4rhpkoYSqBc7_rHjSri-506HSPU5jPP6zFGjBdqCwVNNTUjXgB0SpClZUunltXJEQf5nEvej2JXGjVCZyG_M0xwmu8fMuZBK4rVAV8ZaLp9tGvJAXbmYZHlV8BdSCgHW4IHvKEycPMnAkvFNRI3KkyghOs4mTp-7tKQf5Q6PuyW1IGAARQyp487aex0J8BVSfnx3vzHb9kyxSmHqM1hpGLr2LPk1Ibl-CjGCXS6EiHnSGPSpG" alt="Jade Lounge KTV" class="w-full aspect-video object-cover">
+              <div class="p-3 flex flex-col gap-1">
+                <span data-design-text-token="body-sm" class="font-label text-body-sm text-primary">KTV</span>
+                <h3 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Jade Lounge KTV</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Quận 3 · TP.HCM</p>
+              </div>
+            </a>
+
+            <a href="#merchant-an-nhien-spa" data-component-id="card-interactive-compact" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-border rounded-lg overflow-hidden shadow-[0_4px_16px_rgba(21,76,67,0.05)] transition-all duration-quick hover:border-border-strong block">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkyGmdTVy3wT810tNncijJ62qmrmIGzM-zqTvoeXK_jK2-n6uttU-bIIP0_11uU5YgCSfliUzuxECHcCU7efaxAixYWi2fbtQwqkF9kwYHuSIk9_3moEUy42r0s7skNnzgbPgc7smvtaFopUKtoZFBUWGljrQcNcNQulkFquX4GBkQ6leuU1e_jdBHHRAVbkJfgjgYtkRfp_r6P9AwnKZRFKdwNttbpvzyvjqItcjd5XldPOM01At28n66" alt="An Nhiên Spa" class="w-full aspect-video object-cover">
+              <div class="p-3 flex flex-col gap-1">
+                <span data-design-text-token="body-sm" class="font-label text-body-sm text-primary">Massage</span>
+                <h3 data-design-text-token="label-md" class="font-label text-label-md text-text-primary">An Nhiên Spa</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Thảo Điền · Thủ Đức</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Transactions -->
+      <section aria-label="Giao dịch gần đây" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="h3" class="font-h3 text-h3 text-text-primary">Giao dịch gần đây</h2>
+          <a href="#transactions" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Lịch sử</a>
+        </div>
+
+        <div class="bg-surface border border-border rounded-lg divide-y divide-border shadow-[0_4px_16px_rgba(21,76,67,0.05)]">
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-md bg-surface-muted text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="utensils" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <div>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Nhà hàng Sen Việt</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Hôm nay · 12:45</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p data-design-text-token="label-md" class="font-numeric text-label-md text-text-primary tabular-nums">-350.000 đ</p>
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-pill bg-success-container text-primary font-label text-body-sm mt-1">
+                <span data-design-text-token="body-sm">Đã thanh toán</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-md bg-success-container text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="arrow-down-left" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <div>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Nạp tiền Gói 1.000K</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">29/11 · 19:10</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p data-design-text-token="label-md" class="font-numeric text-label-md text-success tabular-nums">+1.000.000 đ</p>
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-pill bg-success-container text-primary font-label text-body-sm mt-1">
+                <span data-design-text-token="body-sm">Thành công</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav aria-label="Điều hướng hội viên" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-surface border-t border-border px-2 py-2 grid grid-cols-5 items-center z-30">
+      <a href="#home" class="flex flex-col items-center justify-center gap-1 py-1 text-primary">
+        <i data-lucide="home" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="font-label text-body-sm">Trang chủ</span>
+      </a>
+      <a href="#discover" class="flex flex-col items-center justify-center gap-1 py-1 text-text-secondary hover:text-primary">
+        <i data-lucide="compass" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Khám phá</span>
+      </a>
+      <a href="#scan" class="flex flex-col items-center justify-center gap-1 py-1 text-primary">
+        <span class="w-11 h-11 rounded-pill bg-primary text-on-primary flex items-center justify-center shadow-[0_4px_12px_rgba(21,76,67,0.22)]">
+          <i data-lucide="scan-line" class="w-5 h-5" aria-hidden="true"></i>
+        </span>
+        <span data-design-text-token="body-sm" class="font-label text-body-sm">Quét mã</span>
+      </a>
+      <a href="#history" class="flex flex-col items-center justify-center gap-1 py-1 text-text-secondary hover:text-primary">
+        <i data-lucide="receipt" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Giao dịch</span>
+      </a>
+      <a href="#account" class="flex flex-col items-center justify-center gap-1 py-1 text-text-secondary hover:text-primary">
+        <i data-lucide="user" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Tài khoản</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-balance-btn');
+      var val = document.getElementById('wallet-balance-value');
+      var bonus = document.getElementById('wallet-bonus-value');
+      var hidden = false;
+      if (btn && val && bonus) {
+        btn.addEventListener('click', function () {
+          hidden = !hidden;
+          val.textContent = hidden ? '•••••••• đ' : '2.500.000 đ';
+          bonus.textContent = hidden ? 'Ưu đãi riêng: •••••• đ' : 'Ưu đãi riêng: 150.000 đ';
+        });
+      }
+
+      var i18n = {
+        vi: { greeting: 'Xin chào · Hội viên', balanceLabel: 'Số dư khả dụng', topup: 'Nạp tiền', scan: 'Quét mã', myQr: 'Mã QR', discover: 'Tìm cơ sở', exploreTitle: 'Khám phá cơ sở', seeAll: 'Xem tất cả' },
+        en: { greeting: 'Hello · Member', balanceLabel: 'Available balance', topup: 'Top up', scan: 'Scan QR', myQr: 'My QR', discover: 'Discover', exploreTitle: 'Explore venues', seeAll: 'See all' },
+        zh: { greeting: '您好 · 会员', balanceLabel: '可用余额', topup: '充值', scan: '扫码支付', myQr: '付款码', discover: '发现门店', exploreTitle: '探索合作门店', seeAll: '查看全部' }
+      };
+      document.querySelectorAll('.lang-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var lang = b.getAttribute('data-lang');
+          document.querySelectorAll('.lang-btn').forEach(function (x) {
+            x.classList.remove('bg-primary', 'text-on-primary');
+            x.classList.add('text-text-secondary');
+          });
+          b.classList.add('bg-primary', 'text-on-primary');
+          b.classList.remove('text-text-secondary');
+          var dict = i18n[lang] || i18n.vi;
+          document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            var key = el.getAttribute('data-i18n');
+            if (dict[key]) el.textContent = dict[key];
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

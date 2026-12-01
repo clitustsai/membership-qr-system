@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A01 — Tổng quan Đối tác</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#154C43',
+        'primary-hover': '#0F3D36',
+        'primary-container': '#DCEFE9',
+        'on-primary': '#FFFFFF',
+        'secondary': '#2D7567',
+        'secondary-container': '#E6F3EF',
+        'tertiary': '#C6A56B',
+        'tertiary-container': '#F4EBDD',
+        'on-tertiary': '#342817',
+        'background': '#F6F7F4',
+        'surface': '#FFFFFF',
+        'surface-muted': '#EEF2EF',
+        'surface-inverse': '#152622',
+        'text-primary': '#182824',
+        'text-secondary': '#66766F',
+        'text-tertiary': '#87948E',
+        'border': '#DFE7E2',
+        'border-strong': '#C8D4CE',
+        'success': '#1D8157',
+        'success-container': '#E2F4E9',
+        'warning': '#A96E18',
+        'warning-container': '#FFF2D9',
+        'error': '#B83D43',
+        'error-container': '#FCE8E8',
+        'info': '#326A9B',
+        'info-container': '#E8F1FA',
+        'light-page': '#F6F7F4',
+        'light-surface': '#FFFFFF',
+        'light-elevated': '#FFFFFF',
+        'light-text': '#182824',
+        'light-text-muted': '#66766F',
+        'dark-page': '#111B18',
+        'dark-surface': '#192723',
+        'dark-elevated': '#22332D',
+        'dark-text': '#F0F5F1',
+        'dark-text-muted': '#AAB9B1',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        '1': '4px',
+        '2': '8px',
+        '3': '12px',
+        '4': '16px',
+        '5': '20px',
+        '6': '24px',
+        '8': '32px',
+        '10': '40px',
+        '12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h1': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h2': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h3': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'numeric': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['32px', { lineHeight: '1.2', fontWeight: '700' }],
+        'h1': ['28px', { lineHeight: '1.25', fontWeight: '700' }],
+        'h2': ['24px', { lineHeight: '1.3', fontWeight: '650' }],
+        'h3': ['20px', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.35', fontWeight: '600' }],
+        'numeric-xl': ['28px', { lineHeight: '1.2', fontWeight: '700' }],
+        'numeric-lg': ['20px', { lineHeight: '1.25', fontWeight: '650' }],
+      },
+      transitionDuration: {
+        'instant': '100ms',
+        'quick': '160ms',
+        'standard': '220ms',
+        'modal': '260ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'quick': '0ms',
+        'standard': '0ms',
+        'modal': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'ease-out',
+        'quick': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'modal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col justify-between pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Merchant Workspace Header -->
+    <header class="px-5 pt-4 pb-3 bg-surface border-b border-border flex items-center justify-between gap-2 sticky top-0 z-20">
+      <div class="flex flex-col gap-1 min-w-0">
+        <div class="flex items-center gap-2">
+          <span data-component-id="badge-merchant" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-pill bg-tertiary-container text-on-tertiary font-label text-body-sm shrink-0">
+            <span data-i18n="roleBadge" data-design-text-token="body-sm">ĐỐI TÁC</span>
+          </span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary truncate">Trần B.</span>
+        </div>
+        <button type="button" class="inline-flex items-center gap-1 text-left font-title text-title-md text-text-primary hover:text-primary">
+          <span data-design-text-token="title-md" class="truncate">Sen Việt · Q.1</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div role="group" aria-label="Chọn ngôn ngữ" class="inline-flex items-center bg-background border border-border rounded-pill p-0.5 shrink-0">
+          <button type="button" data-lang="vi" class="lang-btn px-2 py-1 rounded-pill bg-primary text-on-primary font-label text-body-sm">VI</button>
+          <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-pill text-text-primary hover:bg-surface-muted font-label text-body-sm">EN</button>
+          <button type="button" data-lang="zh" class="lang-btn px-2 py-1 rounded-pill text-text-primary hover:bg-surface-muted font-label text-body-sm">中</button>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tài khoản đối tác" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-surface border border-border text-text-primary hover:bg-surface-muted shrink-0">
+          <i data-lucide="store" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-5 py-5 flex flex-col gap-6">
+      <!-- Scan-First Primary CTA -->
+      <section aria-label="Thao tác thu ngân">
+        <button data-component-id="button-scan-hero" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[64px] px-5 bg-primary text-on-primary rounded-lg shadow-[0_4px_16px_rgba(21,76,67,0.16)] flex items-center justify-between gap-4 hover:bg-primary-hover active:scale-[0.98] transition-all duration-instant">
+          <div class="flex items-center gap-3">
+            <span class="w-11 h-11 rounded-md bg-primary-hover flex items-center justify-center shrink-0">
+              <i data-lucide="qr-code" class="w-6 h-6" aria-hidden="true"></i>
+            </span>
+            <div class="text-left">
+              <p data-i18n="scanMember" data-design-text-token="title-md" class="font-title text-title-md text-on-primary">Quét mã hội viên</p>
+              <p data-i18n="scanMemberSub" data-design-text-token="body-sm" class="font-body text-body-sm text-primary-container">Tạo yêu cầu thanh toán tại quầy</p>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-primary-container shrink-0" aria-hidden="true"></i>
+        </button>
+      </section>
+
+      <!-- Today KPI Strip -->
+      <section aria-label="Doanh thu hôm nay" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-i18n="today" data-design-text-token="h3" class="font-h3 text-h3 text-text-primary">Hôm nay</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-primary">14:30</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <article class="bg-surface border border-border rounded-lg p-4 shadow-[0_4px_16px_rgba(21,76,67,0.05)] flex flex-col gap-1">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Giao dịch thành công</span>
+            <p data-design-text-token="title-md" class="font-numeric text-title-md text-text-primary tabular-nums">24</p>
+          </article>
+
+          <article class="bg-surface border border-border rounded-lg p-4 shadow-[0_4px_16px_rgba(21,76,67,0.05)] flex flex-col gap-1">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Tổng thanh toán</span>
+            <p data-design-text-token="title-md" class="font-numeric text-title-md text-primary tabular-nums">18.450.000 đ</p>
+          </article>
+
+          <article class="bg-surface border border-border rounded-lg p-4 shadow-[0_4px_16px_rgba(21,76,67,0.05)] flex flex-col gap-1">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Phí &amp; chiết khấu</span>
+            <p data-design-text-token="title-md" class="font-numeric text-title-md text-text-primary tabular-nums">922.500 đ</p>
+          </article>
+
+          <article class="bg-surface border border-border rounded-lg p-4 shadow-[0_4px_16px_rgba(21,76,67,0.05)] flex flex-col gap-1">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Thực nhận ước tính</span>
+            <p data-design-text-token="title-md" class="font-numeric text-title-md text-success tabular-nums">17.527.500 đ</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Today Transaction Feed -->
+      <section aria-label="Giao dịch tại quán" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="h3" class="font-h3 text-h3 text-text-primary">Giao dịch mới nhất</h2>
+          <a href="#merchant-history" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Tất cả</a>
+        </div>
+
+        <div class="bg-surface border border-border rounded-lg divide-y divide-border shadow-[0_4px_16px_rgba(21,76,67,0.05)]">
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Nguyễn A. · ••4821</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">14:25 · TXN-8492</p>
+            </div>
+            <div class="text-right">
+              <p data-design-text-token="label-md" class="font-numeric text-label-md text-text-primary tabular-nums">350.000 đ</p>
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-pill bg-success-container text-primary font-label text-body-sm mt-1">
+                <span data-design-text-token="body-sm">Đã thanh toán</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Lê M. · ••1904</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">14:18 · TXN-8491</p>
+            </div>
+            <div class="text-right">
+              <p data-design-text-token="label-md" class="font-numeric text-label-md text-text-primary tabular-nums">1.250.000 đ</p>
+              <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-pill bg-warning-container text-on-tertiary font-label text-body-sm mt-1">
+                <span data-design-text-token="body-sm">Chờ xác nhận</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Phạm H. · ••7732</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">13:40 · TXN-8487</p>
+            </div>
+            <div class="text-right">
+              <p data-design-text-token="label-md" class="font-numeric text-label-md text-text-primary tabular-nums">680.000 đ</p>
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-pill bg-success-container text-primary font-label text-body-sm mt-1">
+                <span data-design-text-token="body-sm">Đã thanh toán</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Merchant Bottom Navigation (4 items) -->
+    <nav aria-label="Điều hướng đối tác" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-surface border-t border-border px-2 py-2 grid grid-cols-4 items-center z-30">
+      <a href="#merchant-home" class="flex flex-col items-center justify-center gap-1 py-1 text-primary">
+        <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="font-label text-body-sm">Tổng quan</span>
+      </a>
+      <a href="#merchant-scan" class="flex flex-col items-center justify-center gap-1 py-1 text-text-secondary hover:text-primary">
+        <i data-lucide="qr-code" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Quét mã</span>
+      </a>
+      <a href="#merchant-transactions" class="flex flex-col items-center justify-center gap-1 py-1 text-text-secondary hover:text-primary">
+        <i data-lucide="receipt" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Giao dịch</span>
+      </a>
+      <a href="#merchant-account" class="flex flex-col items-center justify-center gap-1 py-1 text-text-secondary hover:text-primary">
+        <i data-lucide="user-cog" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Tài khoản</span>
+      </a>
+    </nav>
+  </div>
+  <script>
+    (function () {
+      var i18n = {
+        vi: { roleBadge: 'ĐỐI TÁC', scanMember: 'Quét mã hội viên', scanMemberSub: 'Tạo yêu cầu thanh toán tại quầy', today: 'Hôm nay' },
+        en: { roleBadge: 'MERCHANT', scanMember: 'Scan member QR', scanMemberSub: 'Create counter payment request', today: 'Today' },
+        zh: { roleBadge: '商户端', scanMember: '扫描会员码', scanMemberSub: '创建柜台收款请求', today: '今日' }
+      };
+      document.querySelectorAll('.lang-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var lang = b.getAttribute('data-lang');
+          document.querySelectorAll('.lang-btn').forEach(function (x) {
+            x.classList.remove('bg-primary', 'text-on-primary');
+            x.classList.add('text-text-secondary');
+          });
+          b.classList.add('bg-primary', 'text-on-primary');
+          b.classList.remove('text-text-secondary');
+          var dict = i18n[lang] || i18n.vi;
+          document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            var key = el.getAttribute('data-i18n');
+            if (dict[key]) el.textContent = dict[key];
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

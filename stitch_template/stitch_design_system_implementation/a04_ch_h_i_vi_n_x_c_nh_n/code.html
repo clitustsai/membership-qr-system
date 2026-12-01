@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A04 — Chờ hội viên xác nhận</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#154C43',
+        'primary-hover': '#0F3D36',
+        'primary-container': '#DCEFE9',
+        'on-primary': '#FFFFFF',
+        'secondary': '#2D7567',
+        'secondary-container': '#E6F3EF',
+        'tertiary': '#C6A56B',
+        'tertiary-container': '#F4EBDD',
+        'on-tertiary': '#342817',
+        'background': '#F6F7F4',
+        'surface': '#FFFFFF',
+        'surface-muted': '#EEF2EF',
+        'surface-inverse': '#152622',
+        'text-primary': '#182824',
+        'text-secondary': '#66766F',
+        'text-tertiary': '#87948E',
+        'border': '#DFE7E2',
+        'border-strong': '#C8D4CE',
+        'success': '#1D8157',
+        'success-container': '#E2F4E9',
+        'warning': '#A96E18',
+        'warning-container': '#FFF2D9',
+        'error': '#B83D43',
+        'error-container': '#FCE8E8',
+        'info': '#326A9B',
+        'info-container': '#E8F1FA',
+        'light-page': '#F6F7F4',
+        'light-surface': '#FFFFFF',
+        'light-elevated': '#FFFFFF',
+        'light-text': '#182824',
+        'light-text-muted': '#66766F',
+        'dark-page': '#111B18',
+        'dark-surface': '#192723',
+        'dark-elevated': '#22332D',
+        'dark-text': '#F0F5F1',
+        'dark-text-muted': '#AAB9B1',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        '1': '4px',
+        '2': '8px',
+        '3': '12px',
+        '4': '16px',
+        '5': '20px',
+        '6': '24px',
+        '8': '32px',
+        '10': '40px',
+        '12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h1': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h2': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h3': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'numeric': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['32px', { lineHeight: '1.2', fontWeight: '700' }],
+        'h1': ['28px', { lineHeight: '1.25', fontWeight: '700' }],
+        'h2': ['24px', { lineHeight: '1.3', fontWeight: '650' }],
+        'h3': ['20px', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.35', fontWeight: '600' }],
+        'numeric-xl': ['28px', { lineHeight: '1.2', fontWeight: '700' }],
+        'numeric-lg': ['20px', { lineHeight: '1.25', fontWeight: '650' }],
+      },
+      transitionDuration: {
+        'instant': '100ms',
+        'quick': '160ms',
+        'standard': '220ms',
+        'modal': '260ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'quick': '0ms',
+        'standard': '0ms',
+        'modal': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'ease-out',
+        'quick': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'modal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col justify-between p-5" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3 pb-4">
+      <span data-design-text-token="body-sm" class="px-2.5 py-1 rounded-pill bg-tertiary-container text-on-tertiary font-label text-body-sm">ĐỐI TÁC</span>
+      <h1 data-design-text-token="title-md" class="font-title text-title-md text-text-primary">Chờ xác nhận</h1>
+      <span data-design-text-token="body-sm" class="font-numeric text-body-sm text-text-primary tabular-nums">01:28</span>
+    </header>
+
+    <main class="flex flex-col gap-5 my-auto">
+      <!-- Waiting Status Hero -->
+      <section class="bg-surface border border-border rounded-lg p-6 shadow-[0_4px_16px_rgba(21,76,67,0.05)] flex flex-col items-center text-center gap-4">
+        <span class="w-16 h-16 rounded-pill bg-warning-container text-on-tertiary flex items-center justify-center">
+          <i data-lucide="clock" class="w-8 h-8" aria-hidden="true"></i>
+        </span>
+        <div>
+          <h2 data-design-text-token="h3" class="font-h3 text-h3 text-text-primary">Chờ hội viên xác nhận</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary mt-1">Nguyễn A. (••4821) · Sen Việt Q.1</p>
+        </div>
+        <p data-design-text-token="display" class="font-display text-display text-primary tabular-nums">350.000 đ</p>
+
+        <!-- Stepper -->
+        <div class="w-full pt-4 border-t border-border flex flex-col gap-2.5 text-left">
+          <div class="flex items-center gap-3">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-success shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-label text-body-sm text-text-primary">Đã gửi yêu cầu thanh toán</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i data-lucide="loader" class="w-4 h-4 text-warning shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-label text-body-sm text-on-tertiary">Đang chờ hội viên xác nhận trên điện thoại</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i data-lucide="circle" class="w-4 h-4 text-text-tertiary shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Ghi nhận giao dịch &amp; hoàn tất</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="bg-surface border border-border rounded-md p-4 flex items-start gap-3">
+        <i data-lucide="info" class="w-5 h-5 text-secondary shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">
+          Không tạo yêu cầu trùng lặp khi trạng thái đang chờ xử lý. Mã yêu cầu: TXN-8493.
+        </p>
+      </div>
+    </main>
+
+    <!-- Actions -->
+    <footer class="flex flex-col gap-2.5 pt-4 pb-2">
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[48px] px-5 bg-secondary-container text-primary rounded-md font-label text-label-md hover:bg-primary-container">
+        <span data-design-text-token="label-md">Kiểm tra trạng thái</span>
+      </button>
+      <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full min-h-[48px] px-5 bg-error-container text-error rounded-md font-label text-label-md">
+        <span data-design-text-token="label-md">Huỷ yêu cầu</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

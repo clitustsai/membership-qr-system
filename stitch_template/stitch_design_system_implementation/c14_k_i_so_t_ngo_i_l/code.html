@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C14 — Kỳ đối soát &amp; ngoại lệ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#154C43',
+        'primary-hover': '#0F3D36',
+        'primary-container': '#DCEFE9',
+        'on-primary': '#FFFFFF',
+        'secondary': '#2D7567',
+        'secondary-container': '#E6F3EF',
+        'tertiary': '#C6A56B',
+        'tertiary-container': '#F4EBDD',
+        'on-tertiary': '#342817',
+        'background': '#F6F7F4',
+        'surface': '#FFFFFF',
+        'surface-muted': '#EEF2EF',
+        'surface-inverse': '#152622',
+        'text-primary': '#182824',
+        'text-secondary': '#66766F',
+        'text-tertiary': '#87948E',
+        'border': '#DFE7E2',
+        'border-strong': '#C8D4CE',
+        'success': '#1D8157',
+        'success-container': '#E2F4E9',
+        'warning': '#A96E18',
+        'warning-container': '#FFF2D9',
+        'error': '#B83D43',
+        'error-container': '#FCE8E8',
+        'info': '#326A9B',
+        'info-container': '#E8F1FA',
+        'light-page': '#F6F7F4',
+        'light-surface': '#FFFFFF',
+        'light-elevated': '#FFFFFF',
+        'light-text': '#182824',
+        'light-text-muted': '#66766F',
+        'dark-page': '#111B18',
+        'dark-surface': '#192723',
+        'dark-elevated': '#22332D',
+        'dark-text': '#F0F5F1',
+        'dark-text-muted': '#AAB9B1',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        '1': '4px',
+        '2': '8px',
+        '3': '12px',
+        '4': '16px',
+        '5': '20px',
+        '6': '24px',
+        '8': '32px',
+        '10': '40px',
+        '12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h1': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h2': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h3': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'numeric': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['32px', { lineHeight: '1.2', fontWeight: '700' }],
+        'h1': ['28px', { lineHeight: '1.25', fontWeight: '700' }],
+        'h2': ['24px', { lineHeight: '1.3', fontWeight: '650' }],
+        'h3': ['20px', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.35', fontWeight: '600' }],
+        'numeric-xl': ['28px', { lineHeight: '1.2', fontWeight: '700' }],
+        'numeric-lg': ['20px', { lineHeight: '1.25', fontWeight: '650' }],
+      },
+      transitionDuration: {
+        'instant': '100ms',
+        'quick': '160ms',
+        'standard': '220ms',
+        'modal': '260ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'quick': '0ms',
+        'standard': '0ms',
+        'modal': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'ease-out',
+        'quick': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'modal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex w-[248px] min-h-[1024px] bg-surface border-r border-border flex-col justify-between shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+          <div>
+            <p class="font-label text-label-md text-text-primary">Admin Console</p>
+            <p class="font-body text-body-sm text-text-secondary">Vận hành &amp; Tài chính</p>
+          </div>
+        </div>
+        <nav aria-label="Điều hướng quản trị" class="flex flex-col gap-5">
+          <div class="flex flex-col gap-1">
+            <span class="px-3 font-label text-body-sm text-text-secondary">Tổng quan</span>
+            <a href="#dashboard" class="flex items-center gap-3 px-3 py-2 rounded-sm text-text-secondary hover:bg-surface-muted hover:text-text-primary font-body text-body-md"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span></a>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="px-3 font-label text-body-sm text-text-secondary">Tài chính</span>
+            <a href="#packages" class="flex items-center gap-3 px-3 py-2 rounded-sm text-text-secondary hover:bg-surface-muted hover:text-text-primary font-body text-body-md"><i data-lucide="wallet" class="w-4 h-4"></i><span>Ví &amp; Gói nạp</span></a>
+            <a href="#transactions" class="flex items-center gap-3 px-3 py-2 rounded-sm text-text-secondary hover:bg-surface-muted hover:text-text-primary font-body text-body-md"><i data-lucide="arrow-left-right" class="w-4 h-4"></i><span>Giao dịch</span></a>
+            <a href="#rules" class="flex items-center gap-3 px-3 py-2 rounded-sm text-text-secondary hover:bg-surface-muted hover:text-text-primary font-body text-body-md"><i data-lucide="percent" class="w-4 h-4"></i><span>Chính sách phí</span></a>
+            <a href="#reconciliation" class="flex items-center gap-3 px-3 py-2.5 rounded-sm bg-primary-container text-primary font-label text-label-md"><i data-lucide="file-check-2" class="w-4 h-4"></i><span>Đối soát</span></a>
+          </div>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-border">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-surface-muted text-text-primary font-body text-body-sm w-full"><span class="w-2 h-2 rounded-pill bg-success"></span><span>Asia/Ho_Chi_Minh</span></span>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-[68px] px-5 lg:px-8 bg-surface border-b border-border flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-2 text-text-secondary min-w-0">
+          <span class="hidden sm:inline font-body text-body-md">Tài chính</span>
+          <i data-lucide="chevron-right" class="hidden sm:inline w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-md text-text-primary">Đối soát</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div role="group" aria-label="Chọn ngôn ngữ" class="inline-flex items-center bg-background border border-border rounded-pill p-0.5 shrink-0">
+            <button type="button" data-lang="vi" class="lang-btn px-2.5 py-1 rounded-pill bg-primary text-on-primary font-label text-body-sm">VI</button>
+            <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-pill text-text-primary hover:bg-surface-muted font-label text-body-sm">EN</button>
+            <button type="button" data-lang="zh" class="lang-btn px-2.5 py-1 rounded-pill text-text-primary hover:bg-surface-muted font-label text-body-sm">中</button>
+          </div>
+          <span class="w-9 h-9 rounded-pill bg-primary text-on-primary flex items-center justify-center font-label text-body-sm">QT</span>
+        </div>
+      </header>
+
+      <main class="p-5 lg:p-8 flex flex-col gap-6 max-w-[1440px]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-h1 text-h1 text-text-primary">Đối soát kỳ 30/11/2026</h1>
+            <p class="font-body text-body-md text-text-primary">So khớp sổ cái nội bộ và sao kê cổng thanh toán NAPAS / Đối tác</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" class="px-4 py-2.5 rounded-md bg-secondary-container text-primary font-label text-label-md hover:bg-primary-container">Nhập sao kê CSV</button>
+            <button type="button" class="px-4 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">Gửi duyệt kỳ</button>
+          </div>
+        </div>
+
+        <!-- Summary KPI Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <article class="bg-surface border border-border rounded-md p-5 shadow-[0_4px_16px_rgba(21,76,67,0.05)] flex flex-col gap-1">
+            <span class="font-body text-body-sm text-text-secondary">Tổng nội bộ</span>
+            <p class="font-numeric text-h2 text-text-primary tabular-nums">364.200.000 đ</p>
+            <span class="font-body text-body-sm text-text-secondary">589 giao dịch</span>
+          </article>
+          <article class="bg-surface border border-border rounded-md p-5 shadow-[0_4px_16px_rgba(21,76,67,0.05)] flex flex-col gap-1">
+            <span class="font-body text-body-sm text-text-secondary">Tổng sao kê ngoài</span>
+            <p class="font-numeric text-h2 text-text-primary tabular-nums">359.000.000 đ</p>
+            <span class="font-body text-body-sm text-text-secondary">587 dòng sao kê</span>
+          </article>
+          <article class="bg-surface border border-border rounded-md p-5 shadow-[0_4px_16px_rgba(21,76,67,0.05)] flex flex-col gap-1">
+            <span class="font-body text-body-sm text-text-secondary">Đã khớp (Matched)</span>
+            <p class="font-numeric text-h2 text-success tabular-nums">99,4%</p>
+            <span class="font-body text-body-sm text-success">586 giao dịch khớp hoàn toàn</span>
+          </article>
+          <article class="bg-surface border border-border rounded-md p-5 shadow-[0_4px_16px_rgba(21,76,67,0.05)] flex flex-col gap-1">
+            <span class="font-body text-body-sm text-text-secondary">Chênh lệch (Variance)</span>
+            <p class="font-numeric text-h2 text-error tabular-nums">5.200.000 đ</p>
+            <span class="px-2 py-0.5 rounded-pill bg-warning-container text-on-tertiary font-label text-body-sm self-start">3 ngoại lệ cần xử lý</span>
+          </article>
+        </section>
+
+        <!-- Exception Tabs & Table -->
+        <section class="bg-surface border border-border rounded-md shadow-[0_4px_16px_rgba(21,76,67,0.05)] overflow-hidden">
+          <div class="px-5 pt-4 border-b border-border flex items-center gap-6 overflow-x-auto">
+            <button type="button" class="pb-3 border-b-2 border-primary font-label text-label-md text-primary whitespace-nowrap">Chênh lệch &amp; Chưa khớp (3)</button>
+            <button type="button" class="pb-3 font-body text-body-md text-text-secondary hover:text-text-primary whitespace-nowrap">Đã khớp (586)</button>
+            <button type="button" class="pb-3 font-body text-body-md text-text-secondary hover:text-text-primary whitespace-nowrap">Lịch sử xử lý</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-muted border-b border-border">
+                <tr>
+                  <th class="px-5 py-3 font-label text-body-sm text-text-primary">Mã nội bộ</th>
+                  <th class="px-5 py-3 font-label text-body-sm text-text-primary">Mã đối tác</th>
+                  <th class="px-5 py-3 font-label text-body-sm text-text-primary text-right">Nội bộ</th>
+                  <th class="px-5 py-3 font-label text-body-sm text-text-primary text-right">Sao kê ngoài</th>
+                  <th class="px-5 py-3 font-label text-body-sm text-text-primary text-right">Chênh lệch</th>
+                  <th class="px-5 py-3 font-label text-body-sm text-text-primary">Trạng thái</th>
+                  <th class="px-5 py-3 font-label text-body-sm text-text-primary text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr class="hover:bg-background">
+                  <td class="px-5 py-3.5 font-numeric text-label-md text-text-primary tabular-nums">TXN-20261130-8410</td>
+                  <td class="px-5 py-3.5 font-numeric text-body-sm text-text-secondary tabular-nums">NP-9920144</td>
+                  <td class="px-5 py-3.5 font-numeric text-body-md text-text-primary text-right tabular-nums">4.200.000 đ</td>
+                  <td class="px-5 py-3.5 font-numeric text-body-md text-text-primary text-right tabular-nums">4.000.000 đ</td>
+                  <td class="px-5 py-3.5 font-numeric text-label-md text-error text-right tabular-nums">+200.000 đ</td>
+                  <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-pill bg-error-container text-error font-label text-body-sm">MISMATCH</span></td>
+                  <td class="px-5 py-3.5 text-right"><button type="button" class="font-label text-body-sm text-primary hover:underline">Ghi chú xử lý</button></td>
+                </tr>
+                <tr class="hover:bg-background">
+                  <td class="px-5 py-3.5 font-numeric text-label-md text-text-primary tabular-nums">TOP-20261130-1192</td>
+                  <td class="px-5 py-3.5 font-numeric text-body-sm text-text-secondary tabular-nums">—</td>
+                  <td class="px-5 py-3.5 font-numeric text-body-md text-text-primary text-right tabular-nums">5.000.000 đ</td>
+                  <td class="px-5 py-3.5 font-numeric text-body-md text-text-secondary text-right tabular-nums">0 đ</td>
+                  <td class="px-5 py-3.5 font-numeric text-label-md text-error text-right tabular-nums">+5.000.000 đ</td>
+                  <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-pill bg-warning-container text-on-tertiary font-label text-body-sm">UNMATCHED</span></td>
+                  <td class="px-5 py-3.5 text-right"><button type="button" class="font-label text-body-sm text-primary hover:underline">Gắn giao dịch</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

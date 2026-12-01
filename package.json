@@ -1,0 +1,25 @@
+{
+  "name": "membership-qr-payment-system",
+  "version": "1.0.0",
+  "description": "Multi-service Membership & QR Payment System (Restaurant, KTV, Massage)",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:mobile": "npm --prefix mobile run start",
+    "build:backend": "npm --prefix backend run build",
+    "typecheck:mobile": "npm --prefix mobile run typecheck",
+    "build": "npm run build:backend",
+    "test:backend": "npm --prefix backend test",
+    "test:e2e": "node backend/test-e2e-http.js",
+    "test": "npm run test:backend && npm run test:e2e"
+  },
+  "keywords": [
+    "membership",
+    "qr-payment",
+    "sepay",
+    "vietqr",
+    "supabase",
+    "stitch-design"
+  ],
+  "author": "",
+  "license": "ISC"
+}

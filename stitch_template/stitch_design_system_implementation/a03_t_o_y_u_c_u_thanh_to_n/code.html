@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A03 — Tạo yêu cầu thanh toán</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#154C43',
+        'primary-hover': '#0F3D36',
+        'primary-container': '#DCEFE9',
+        'on-primary': '#FFFFFF',
+        'secondary': '#2D7567',
+        'secondary-container': '#E6F3EF',
+        'tertiary': '#C6A56B',
+        'tertiary-container': '#F4EBDD',
+        'on-tertiary': '#342817',
+        'background': '#F6F7F4',
+        'surface': '#FFFFFF',
+        'surface-muted': '#EEF2EF',
+        'surface-inverse': '#152622',
+        'text-primary': '#182824',
+        'text-secondary': '#66766F',
+        'text-tertiary': '#87948E',
+        'border': '#DFE7E2',
+        'border-strong': '#C8D4CE',
+        'success': '#1D8157',
+        'success-container': '#E2F4E9',
+        'warning': '#A96E18',
+        'warning-container': '#FFF2D9',
+        'error': '#B83D43',
+        'error-container': '#FCE8E8',
+        'info': '#326A9B',
+        'info-container': '#E8F1FA',
+        'light-page': '#F6F7F4',
+        'light-surface': '#FFFFFF',
+        'light-elevated': '#FFFFFF',
+        'light-text': '#182824',
+        'light-text-muted': '#66766F',
+        'dark-page': '#111B18',
+        'dark-surface': '#192723',
+        'dark-elevated': '#22332D',
+        'dark-text': '#F0F5F1',
+        'dark-text-muted': '#AAB9B1',
+      },
+      borderRadius: {
+        'xs': '6px',
+        'sm': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        '1': '4px',
+        '2': '8px',
+        '3': '12px',
+        '4': '16px',
+        '5': '20px',
+        '6': '24px',
+        '8': '32px',
+        '10': '40px',
+        '12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h1': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h2': ['"Be Vietnam Pro"', 'sans-serif'],
+        'h3': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'numeric': ['"Be Vietnam Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['32px', { lineHeight: '1.2', fontWeight: '700' }],
+        'h1': ['28px', { lineHeight: '1.25', fontWeight: '700' }],
+        'h2': ['24px', { lineHeight: '1.3', fontWeight: '650' }],
+        'h3': ['20px', { lineHeight: '1.35', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '1.4', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '1.55', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '1.45', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '1.35', fontWeight: '600' }],
+        'numeric-xl': ['28px', { lineHeight: '1.2', fontWeight: '700' }],
+        'numeric-lg': ['20px', { lineHeight: '1.25', fontWeight: '650' }],
+      },
+      transitionDuration: {
+        'instant': '100ms',
+        'quick': '160ms',
+        'standard': '220ms',
+        'modal': '260ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'quick': '0ms',
+        'standard': '0ms',
+        'modal': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'ease-out',
+        'quick': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'modal': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="px-5 py-4 bg-surface border-b border-border flex items-center justify-between gap-3 sticky top-0 z-20">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Quay lại" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-surface border border-border text-text-primary hover:bg-surface-muted shrink-0">
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+      <h1 data-design-text-token="title-md" class="font-title text-title-md text-text-primary">Tạo yêu cầu</h1>
+      <span data-design-text-token="body-sm" class="px-2.5 py-1 rounded-pill bg-tertiary-container text-on-tertiary font-label text-body-sm shrink-0">ĐỐI TÁC</span>
+    </header>
+
+    <main class="px-5 py-4 flex flex-col gap-4 flex-1">
+      <!-- Merchant & Masked Member Summary -->
+      <section class="bg-surface border border-border rounded-lg p-4 flex items-center justify-between gap-3 shadow-[0_4px_16px_rgba(21,76,67,0.05)]">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-pill bg-primary-container text-primary flex items-center justify-center font-label text-label-md shrink-0">NA</span>
+          <div class="min-w-0">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Hội viên: Nguyễn A.</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">Mã HV: ••4821 · Sen Việt Q.1</p>
+          </div>
+        </div>
+        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-pill bg-success-container text-primary font-label text-body-sm shrink-0 whitespace-nowrap">
+          <span data-design-text-token="body-sm">Hợp lệ</span>
+        </span>
+      </section>
+
+      <!-- Amount Display -->
+      <section class="bg-surface border border-border rounded-lg p-5 text-center flex flex-col gap-2 shadow-[0_4px_16px_rgba(21,76,67,0.05)]">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Nhập số tiền hoá đơn</span>
+        <p id="amount-display" data-design-text-token="display" class="font-display text-display text-primary tabular-nums">350.000 đ</p>
+        <div class="pt-2 border-t border-border flex items-center justify-between text-text-secondary">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Thực nhận dự kiến (sau phí 5%)</span>
+          <span id="net-display" data-design-text-token="label-md" class="font-numeric text-label-md text-text-primary tabular-nums">332.500 đ</span>
+        </div>
+      </section>
+
+      <!-- Numeric Keypad -->
+      <section aria-label="Bàn phím số tiền" class="grid grid-cols-3 gap-2">
+        <button type="button" data-key="1" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">1</button>
+        <button type="button" data-key="2" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">2</button>
+        <button type="button" data-key="3" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">3</button>
+        <button type="button" data-key="4" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">4</button>
+        <button type="button" data-key="5" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">5</button>
+        <button type="button" data-key="6" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">6</button>
+        <button type="button" data-key="7" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">7</button>
+        <button type="button" data-key="8" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">8</button>
+        <button type="button" data-key="9" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">9</button>
+        <button type="button" data-key="000" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">000</button>
+        <button type="button" data-key="0" class="keypad-btn min-h-[52px] bg-surface border border-border rounded-md font-numeric text-title-md text-text-primary hover:bg-surface-muted active:scale-[0.97]">0</button>
+        <button type="button" data-key="back" aria-label="Xoá số" class="keypad-btn min-h-[52px] bg-surface-muted border border-border rounded-md flex items-center justify-center text-text-primary hover:bg-border active:scale-[0.97]">
+          <i data-lucide="delete" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom Action -->
+    <footer class="p-4 bg-surface border-t border-border flex flex-col gap-2">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center min-h-[52px] px-5 bg-primary text-on-primary rounded-md font-label text-label-md hover:bg-primary-hover active:scale-[0.98]">
+        <span data-design-text-token="label-md">Gửi yêu cầu thanh toán</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var raw = '350000';
+      var disp = document.getElementById('amount-display');
+      var net = document.getElementById('net-display');
+      function fmt(n) {
+        return Number(n || 0).toLocaleString('vi-VN') + ' đ';
+      }
+      function update() {
+        var val = Number(raw || 0);
+        disp.textContent = fmt(val);
+        net.textContent = fmt(Math.round(val * 0.95));
+      }
+      document.querySelectorAll('.keypad-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var k = btn.getAttribute('data-key');
+          if (k === 'back') {
+            raw = raw.length > 1 ? raw.slice(0, -1) : '0';
+          } else {
+            raw = raw === '0' ? (k === '000' ? '0' : k) : raw + k;
+            if (raw.length > 9) raw = raw.slice(0, 9);
+          }
+          update();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

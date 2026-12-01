@@ -1,0 +1,431 @@
+import { getDB, uuidv4 } from '../../db/index.js';
+import { UserRole } from '../../types/index.js';
+
+export class AdminService {
+  private db = getDB();
+
+  private async logAudit(
+    actorUserId: string | undefined,
+    action: string,
+    entityType: string,
+    entityId: string,
+    beforeState: any,
+    afterState: any
+  ) {
+    try {
+      await this.db.execute(
+        `INSERT INTO audit_events (id, user_id, action, entity_type, entity_id, before_state, after_state)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          uuidv4(),
+          actorUserId || null,
+          action,
+          entityType,
+          entityId,
+          beforeState ? JSON.stringify(beforeState) : null,
+          afterState ? JSON.stringify(afterState) : null,
+        ]
+      );
+    } catch (err) {
+      console.warn('[AdminService] Audit log failed:', err);
+    }
+  }
+
+  async getMetrics() {
+    const totalMembers = await this.db.queryOne(`SELECT COUNT(*) as count FROM users`);
+    const totalMerchants = await this.db.queryOne(`SELECT COUNT(*) as count FROM merchants WHERE status = 'ACTIVE'`);
+    const totalTopup = await this.db.queryOne(`SELECT SUM(amount) as total FROM topup_orders WHERE status = 'COMPLETED'`);
+    const totalPayments = await this.db.queryOne(`SELECT SUM(payable_amount) as total, SUM(platform_fee) as fees FROM payment_transactions WHERE status = 'CONFIRMED'`);
+    const pendingSettlements = await this.db.queryOne(
+      `SELECT COUNT(*) as count, COALESCE(SUM(total_net), 0) as total_net
+       FROM settlement_batches
+       WHERE status IN ('DRAFT', 'SUBMITTED')`
+    );
+
+    return {
+      total_members: Number(totalMembers?.count || 0),
+      total_merchants: Number(totalMerchants?.count || 0),
+      total_topup_amount: Number(totalTopup?.total || 0),
+      total_payment_amount: Number(totalPayments?.total || 0),
+      total_platform_fees: Number(totalPayments?.fees || 0),
+      pending_settlement_batches: Number(pendingSettlements?.count || 0),
+      pending_settlement_amount: Number(pendingSettlements?.total_net || 0),
+    };
+  }
+
+  async getMerchantsWithBranches() {
+    const merchants = await this.db.query(`SELECT id, name, status FROM merchants ORDER BY name ASC`);
+    for (const m of merchants) {
+      m.branches = await this.db.query(
+        `SELECT id, name, merchant_id FROM branches WHERE merchant_id = $1 ORDER BY name ASC`,
+        [m.id]
+      );
+    }
+    return merchants;
+  }
+
+  async getUsers(search?: string) {
+    let sql = `
+      SELECT u.id, u.phone, u.email, u.full_name, u.status, u.preferred_locale, u.created_at,
+             COALESCE(mw.balance, 0) as balance,
+             COALESCE(mw.promotional_balance, 0) as promotional_balance
+      FROM users u
+      LEFT JOIN member_wallets mw ON u.id = mw.user_id
+    `;
+    const params: any[] = [];
+    if (search && search.trim()) {
+      const q = `%${search.trim().toLowerCase()}%`;
+      params.push(q, q, q);
+      sql += ` WHERE LOWER(u.email) LIKE $1 OR LOWER(COALESCE(u.full_name, '')) LIKE $2 OR COALESCE(u.phone, '') LIKE $3`;
+    }
+    sql += ` ORDER BY u.created_at DESC LIMIT 150`;
+
+    const users = await this.db.query(sql, params);
+    for (const u of users) {
+      u.roles = await this.db.query(
+        `SELECT ra.id, ra.role, ra.merchant_id, ra.branch_id,
+                m.name as merchant_name, b.name as branch_name
+         FROM role_assignments ra
+         LEFT JOIN merchants m ON ra.merchant_id = m.id
+         LEFT JOIN branches b ON ra.branch_id = b.id
+         WHERE ra.user_id = $1
+         ORDER BY ra.created_at ASC`,
+        [u.id]
+      );
+    }
+    return users;
+  }
+
+  async createManagedUser(
+    actorUserId: string | undefined,
+    params: {
+      full_name: string;
+      email: string;
+      phone?: string;
+      role: UserRole;
+      merchant_id?: string | null;
+      branch_id?: string | null;
+    }
+  ) {
+    const cleanEmail = (params.email || '').trim().toLowerCase();
+    const cleanName = (params.full_name || '').trim();
+    const cleanPhone = (params.phone || '').trim() || null;
+
+    if (!cleanEmail || !cleanName || !params.role) {
+      throw new Error('Vui lòng nhập đầy đủ họ tên, email và vai trò.');
+    }
+
+    const existing = await this.db.queryOne(`SELECT id FROM users WHERE email = $1`, [cleanEmail]);
+    if (existing) {
+      throw new Error('Email này đã tồn tại trong hệ thống. Vui lòng cập nhật phân quyền trực tiếp trên danh sách.');
+    }
+
+    if (cleanPhone) {
+      const existingPhone = await this.db.queryOne(`SELECT id FROM users WHERE phone = $1`, [cleanPhone]);
+      if (existingPhone) {
+        throw new Error('Số điện thoại này đã được sử dụng.');
+      }
+    }
+
+    const userId = uuidv4();
+    await this.db.execute(
+      `INSERT INTO users (id, phone, email, full_name, preferred_locale, status)
+       VALUES ($1, $2, $3, $4, 'vi', 'ACTIVE')`,
+      [userId, cleanPhone, cleanEmail, cleanName]
+    );
+
+    const roleId = uuidv4();
+    await this.db.execute(
+      `INSERT INTO role_assignments (id, user_id, role, merchant_id, branch_id)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [roleId, userId, params.role, params.merchant_id || null, params.branch_id || null]
+    );
+
+    await this.db.execute(
+      `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status)
+       VALUES ($1, $2, 0.00, 0.00, 'ACTIVE')`,
+      [uuidv4(), userId]
+    );
+
+    await this.logAudit(actorUserId, 'CREATE_MANAGED_USER', 'USER', userId, null, {
+      email: cleanEmail,
+      role: params.role,
+      merchant_id: params.merchant_id || null,
+      branch_id: params.branch_id || null,
+    });
+
+    return { id: userId, email: cleanEmail, full_name: cleanName, role: params.role };
+  }
+
+  async assignUserRole(
+    actorUserId: string | undefined,
+    targetUserId: string,
+    params: {
+      role: UserRole;
+      merchant_id?: string | null;
+      branch_id?: string | null;
+      replaceExisting?: boolean;
+    }
+  ) {
+    const user = await this.db.queryOne(`SELECT id, email, full_name FROM users WHERE id = $1`, [targetUserId]);
+    if (!user) {
+      throw new Error('Người dùng không tồn tại.');
+    }
+
+    const beforeRoles = await this.db.query(
+      `SELECT role, merchant_id, branch_id FROM role_assignments WHERE user_id = $1`,
+      [targetUserId]
+    );
+
+    if (params.replaceExisting !== false) {
+      await this.db.execute(`DELETE FROM role_assignments WHERE user_id = $1`, [targetUserId]);
+    } else {
+      await this.db.execute(
+        `DELETE FROM role_assignments WHERE user_id = $1 AND role = $2`,
+        [targetUserId, params.role]
+      );
+    }
+
+    const roleId = uuidv4();
+    await this.db.execute(
+      `INSERT INTO role_assignments (id, user_id, role, merchant_id, branch_id)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [roleId, targetUserId, params.role, params.merchant_id || null, params.branch_id || null]
+    );
+
+    const afterRoles = await this.db.query(
+      `SELECT id, role, merchant_id, branch_id FROM role_assignments WHERE user_id = $1`,
+      [targetUserId]
+    );
+
+    await this.logAudit(actorUserId, 'ASSIGN_ROLE', 'USER', targetUserId, beforeRoles, afterRoles);
+    return afterRoles;
+  }
+
+  async revokeRoleAssignment(actorUserId: string | undefined, roleId: string) {
+    const existing = await this.db.queryOne(`SELECT * FROM role_assignments WHERE id = $1`, [roleId]);
+    if (!existing) {
+      throw new Error('Không tìm thấy bản ghi phân quyền.');
+    }
+    const remaining = await this.db.query(
+      `SELECT id FROM role_assignments WHERE user_id = $1`,
+      [existing.user_id]
+    );
+    if (remaining.length <= 1) {
+      throw new Error('Mỗi tài khoản phải có ít nhất 1 vai trò. Hãy gán vai trò mới thay vì xoá hết.');
+    }
+
+    await this.db.execute(`DELETE FROM role_assignments WHERE id = $1`, [roleId]);
+    await this.logAudit(actorUserId, 'REVOKE_ROLE', 'ROLE_ASSIGNMENT', roleId, existing, null);
+    return { deleted: true, id: roleId };
+  }
+
+  async updateUserStatus(actorUserId: string | undefined, userId: string, status: 'ACTIVE' | 'LOCKED') {
+    const existing = await this.db.queryOne(`SELECT id, status FROM users WHERE id = $1`, [userId]);
+    if (!existing) {
+      throw new Error('Người dùng không tồn tại.');
+    }
+    await this.db.execute(`UPDATE users SET status = $1, updated_at = $2 WHERE id = $3`, [
+      status,
+      new Date().toISOString(),
+      userId,
+    ]);
+    await this.logAudit(actorUserId, 'UPDATE_USER_STATUS', 'USER', userId, { status: existing.status }, { status });
+    return { id: userId, status };
+  }
+
+  // Topup Packages
+  async getAllPackages() {
+    return this.db.query(`SELECT * FROM topup_packages ORDER BY amount ASC`);
+  }
+
+  async createPackage(actorUserId: string | undefined, payload: { name: string; amount: number; bonus_amount: number }) {
+    const id = uuidv4();
+    const name = (payload.name || '').trim();
+    const amount = Number(payload.amount || 0);
+    const bonusAmount = Number(payload.bonus_amount || 0);
+    if (!name || amount < 50000) {
+      throw new Error('Tên gói không được trống và số tiền nạp tối thiểu 50.000 đ.');
+    }
+
+    await this.db.execute(
+      `INSERT INTO topup_packages (id, name, translations, amount, bonus_amount, is_active)
+       VALUES ($1, $2, $3, $4, $5, 1)`,
+      [id, name, JSON.stringify({ vi: name, en: name, zh: name }), amount, bonusAmount]
+    );
+
+    const created = await this.db.queryOne(`SELECT * FROM topup_packages WHERE id = $1`, [id]);
+    await this.logAudit(actorUserId, 'CREATE_PACKAGE', 'TOPUP_PACKAGE', id, null, created);
+    return created;
+  }
+
+  async updatePackage(
+    actorUserId: string | undefined,
+    id: string,
+    payload: { name?: string; amount?: number; bonus_amount?: number; is_active?: boolean | number }
+  ) {
+    const existing = await this.db.queryOne(`SELECT * FROM topup_packages WHERE id = $1`, [id]);
+    if (!existing) {
+      throw new Error('Gói nạp không tồn tại.');
+    }
+
+    const nextName = payload.name !== undefined ? payload.name.trim() : existing.name;
+    const nextAmount = payload.amount !== undefined ? Number(payload.amount) : Number(existing.amount);
+    const nextBonus = payload.bonus_amount !== undefined ? Number(payload.bonus_amount) : Number(existing.bonus_amount);
+    const nextActive =
+      payload.is_active !== undefined ? (payload.is_active ? 1 : 0) : existing.is_active ? 1 : 0;
+
+    await this.db.execute(
+      `UPDATE topup_packages SET name = $1, amount = $2, bonus_amount = $3, is_active = $4 WHERE id = $5`,
+      [nextName, nextAmount, nextBonus, nextActive, id]
+    );
+
+    const updated = await this.db.queryOne(`SELECT * FROM topup_packages WHERE id = $1`, [id]);
+    await this.logAudit(actorUserId, 'UPDATE_PACKAGE', 'TOPUP_PACKAGE', id, existing, updated);
+    return updated;
+  }
+
+  // Commission Rules
+  async getCommissionRules() {
+    return this.db.query(`SELECT * FROM commission_rules ORDER BY priority DESC`);
+  }
+
+  async createCommissionRule(actorUserId: string | undefined, rule: any) {
+    const id = uuidv4();
+    await this.db.execute(
+      `INSERT INTO commission_rules (id, rule_type, category_id, merchant_id, percentage, fixed_amount, min_amount, max_amount, is_active, priority)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [
+        id,
+        rule.rule_type,
+        rule.category_id || null,
+        rule.merchant_id || null,
+        Number(rule.percentage || 0),
+        Number(rule.fixed_amount || 0),
+        Number(rule.min_amount || 0),
+        rule.max_amount ? Number(rule.max_amount) : null,
+        rule.is_active ?? 1,
+        Number(rule.priority || 0),
+      ]
+    );
+    const created = await this.db.queryOne(`SELECT * FROM commission_rules WHERE id = $1`, [id]);
+    await this.logAudit(actorUserId, 'CREATE_COMMISSION_RULE', 'COMMISSION_RULE', id, null, created);
+    return created;
+  }
+
+  async updateCommissionRule(actorUserId: string | undefined, id: string, payload: { percentage?: number; is_active?: boolean | number }) {
+    const existing = await this.db.queryOne(`SELECT * FROM commission_rules WHERE id = $1`, [id]);
+    if (!existing) {
+      throw new Error('Quy tắc phí không tồn tại.');
+    }
+    const nextPct = payload.percentage !== undefined ? Number(payload.percentage) : Number(existing.percentage);
+    const nextActive = payload.is_active !== undefined ? (payload.is_active ? 1 : 0) : existing.is_active ? 1 : 0;
+
+    await this.db.execute(
+      `UPDATE commission_rules SET percentage = $1, is_active = $2 WHERE id = $3`,
+      [nextPct, nextActive, id]
+    );
+    const updated = await this.db.queryOne(`SELECT * FROM commission_rules WHERE id = $1`, [id]);
+    await this.logAudit(actorUserId, 'UPDATE_COMMISSION_RULE', 'COMMISSION_RULE', id, existing, updated);
+    return updated;
+  }
+
+  // Settlement Batches & Maker-Checker Workflow
+  async getSettlementBatches() {
+    return this.db.query(
+      `SELECT sb.*, m.name as merchant_name, u.full_name as reviewed_by_name
+       FROM settlement_batches sb
+       JOIN merchants m ON sb.merchant_id = m.id
+       LEFT JOIN users u ON sb.reviewed_by = u.id
+       ORDER BY sb.created_at DESC`
+    );
+  }
+
+  async createSettlementBatch(actorUserId: string | undefined, merchantId: string, periodStart: string, periodEnd: string) {
+    let targetMerchantId = merchantId;
+    if (!targetMerchantId) {
+      const m = await this.db.queryOne(`SELECT id FROM merchants LIMIT 1`);
+      if (!m) throw new Error('Chưa có cơ sở đối tác nào trong hệ thống.');
+      targetMerchantId = m.id;
+    }
+
+    const start = periodStart || new Date(Date.now() - 7 * 86400000).toISOString();
+    const end = periodEnd || new Date().toISOString();
+
+    const transactions = await this.db.query(
+      `SELECT * FROM payment_transactions 
+       WHERE merchant_id = $1 AND status = 'CONFIRMED' AND created_at >= $2 AND created_at <= $3`,
+      [targetMerchantId, start, end]
+    );
+
+    const totalTransactions = transactions.length;
+    const totalGross = transactions.reduce((acc, t) => acc + Number(t.gross_amount || 0), 0);
+    const totalNet = transactions.reduce((acc, t) => acc + Number(t.merchant_net_amount || 0), 0);
+
+    const id = uuidv4();
+    const batchCode = `SETTLE-${Date.now().toString(36).toUpperCase()}`;
+
+    await this.db.execute(
+      `INSERT INTO settlement_batches (id, batch_code, merchant_id, period_start, period_end, total_transactions, total_gross, total_net, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'SUBMITTED')`,
+      [id, batchCode, targetMerchantId, start, end, totalTransactions, totalGross, totalNet]
+    );
+
+    const created = await this.db.queryOne(
+      `SELECT sb.*, m.name as merchant_name FROM settlement_batches sb JOIN merchants m ON sb.merchant_id = m.id WHERE sb.id = $1`,
+      [id]
+    );
+    await this.logAudit(actorUserId, 'CREATE_SETTLEMENT_BATCH', 'SETTLEMENT_BATCH', id, null, created);
+    return created;
+  }
+
+  async transitionSettlementBatch(
+    actorUserId: string | undefined,
+    batchIdOrCode: string,
+    targetStatus: 'SUBMITTED' | 'APPROVED' | 'REJECTED',
+    auditNote?: string
+  ) {
+    const batch = await this.db.queryOne(
+      `SELECT * FROM settlement_batches WHERE id = $1 OR batch_code = $2`,
+      [batchIdOrCode, batchIdOrCode]
+    );
+    if (!batch) {
+      throw new Error('Kỳ đối soát không tồn tại.');
+    }
+
+    const now = new Date().toISOString();
+    const note = (auditNote || '').trim() || (targetStatus === 'APPROVED' ? 'Checker đã kiểm tra và phê duyệt giải ngân.' : targetStatus === 'REJECTED' ? 'Từ chối để đối soát lại.' : 'Maker đã gửi duyệt.');
+
+    await this.db.execute(
+      `UPDATE settlement_batches
+       SET status = $1, audit_note = $2, reviewed_by = $3, reviewed_at = $4
+       WHERE id = $5`,
+      [targetStatus, note, actorUserId || null, now, batch.id]
+    );
+
+    const updated = await this.db.queryOne(
+      `SELECT sb.*, m.name as merchant_name, u.full_name as reviewed_by_name
+       FROM settlement_batches sb
+       JOIN merchants m ON sb.merchant_id = m.id
+       LEFT JOIN users u ON sb.reviewed_by = u.id
+       WHERE sb.id = $1`,
+      [batch.id]
+    );
+
+    await this.logAudit(actorUserId, `SETTLEMENT_${targetStatus}`, 'SETTLEMENT_BATCH', batch.id, batch, updated);
+    return updated;
+  }
+
+  // Immutable Ledger & Audit Trail
+  async getFullLedger(limit = 100) {
+    return this.db.query(
+      `SELECT wle.*, u.full_name as user_name, u.email as user_email
+       FROM wallet_ledger_entries wle
+       JOIN member_wallets mw ON wle.wallet_id = mw.id
+       JOIN users u ON mw.user_id = u.id
+       ORDER BY wle.created_at DESC
+       LIMIT $1`,
+      [limit]
+    );
+  }
+}
