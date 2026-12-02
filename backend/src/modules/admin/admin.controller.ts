@@ -193,6 +193,25 @@ export class AdminController {
     }
   }
 
+  async getPlatformFund(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.getPlatformFund();
+      res.json({ success: true, data });
+    } catch (err) { next(err); }
+  }
+
+  async adminWithdrawProfit(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { amount, bank_name, bank_account } = req.body;
+      if (!amount || !bank_name || !bank_account) {
+        res.status(400).json({ success: false, error: 'Vui lòng nhập đầy đủ số tiền, ngân hàng và số tài khoản.' });
+        return;
+      }
+      const data = await adminService.adminWithdrawProfit(req.user?.userId, { amount: Number(amount), bank_name, bank_account });
+      res.json({ success: true, data });
+    } catch (err) { next(err); }
+  }
+
   async getMerchantStats(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const data = await adminService.getMerchantStats();

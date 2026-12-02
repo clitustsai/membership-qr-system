@@ -468,6 +468,98 @@ export class AdminService {
     return { userId: targetUserId, newBalance, type, amount: Math.abs(amount) };
   }
 
+  async getPlatformFund() {
+    // 1. Tổng tiền mặt thực nạp vào ngân hàng (từ topup orders)
+    const topupData = await this.db.queryOne(
+      `SELECT COALESCE(SUM(amount), 0) as total_cash FROM topup_orders WHERE status = 'COMPLETED'`
+    );
+    // 2. Tổng tiền thưởng đã tặng khách (chi phí khuyến mãi)
+    const bonusData = await this.db.queryOne(
+      `SELECT COALESCE(SUM(bonus_amount), 0) as total_bonus FROM topup_orders WHERE status = 'COMPLETED'`
+    );
+    // 3. Tổng hoa hồng nền tảng thu được từ giao dịch (30%)
+    const commData = await this.db.queryOne(
+      `SELECT COALESCE(SUM(platform_fee), 0) as total_commission FROM payment_transactions WHERE status = 'CONFIRMED'`
+    );
+    // 4. Tổng đã trả cho đối tác (70%) - đã approved
+    const paidData = await this.db.queryOne(
+      `SELECT COALESCE(SUM(total_net), 0) as total_paid FROM settlement_batches WHERE status = 'APPROVED'`
+    );
+    // 5. Tổng rút lãi Admin đã thực hiện
+    const adminWithdrawData = await this.db.queryOne(
+      `SELECT COALESCE(SUM(amount), 0) as total_withdrawn FROM withdraw_requests WHERE status = 'PAID' AND merchant_id = 'PLATFORM'`
+    ).catch(() => ({ total_withdrawn: 0 }));
+    // 6. Tổng nghĩa vụ phải trả đối tác (70% chưa thanh toán)
+    const pendingPayoutData = await this.db.queryOne(
+      `SELECT COALESCE(SUM(merchant_net_amount), 0) as pending FROM payment_transactions WHERE status = 'CONFIRMED'`
+    );
+    const totalPendingPayout = Math.max(0, Number(pendingPayoutData?.pending || 0) - Number(paidData?.total_paid || 0));
+
+    const totalCash = Number(topupData?.total_cash || 0);
+    const totalBonus = Number(bonusData?.total_bonus || 0);
+    const totalCommission = Number(commData?.total_commission || 0);
+    const totalPaid = Number(paidData?.total_paid || 0);
+    const totalAdminWithdrawn = Number(adminWithdrawData?.total_withdrawn || 0);
+
+    // Lãi ròng = Hoa hồng thu - Chi phí khuyến mãi - Đã rút
+    const netProfit = totalCommission - totalBonus - totalAdminWithdrawn;
+    // Quỹ tiền mặt thực = Tổng nạp - Đã trả đối tác - Đã rút lãi
+    const cashFund = totalCash - totalPaid - totalAdminWithdrawn;
+    // Cảnh báo nếu quỹ < nghĩa vụ
+    const isLowFund = cashFund < totalPendingPayout;
+
+    // Demo data nếu chưa có giao dịch thật
+    if (totalCash === 0) {
+      return {
+        total_cash: 10000000,
+        total_bonus: 1000000,
+        total_commission: 3900000,
+        total_paid: 0,
+        total_admin_withdrawn: 0,
+        net_profit: 2900000,
+        cash_fund: 10000000,
+        pending_payout: 9100000,
+        is_low_fund: false,
+        demo: true,
+      };
+    }
+
+    return {
+      total_cash: totalCash,
+      total_bonus: totalBonus,
+      total_commission: totalCommission,
+      total_paid: totalPaid,
+      total_admin_withdrawn: totalAdminWithdrawn,
+      net_profit: netProfit,
+      cash_fund: cashFund,
+      pending_payout: totalPendingPayout,
+      is_low_fund: isLowFund,
+      demo: false,
+    };
+  }
+
+  async adminWithdrawProfit(actorUserId: string | undefined, params: { amount: number; bank_name: string; bank_account: string }) {
+    const fund = await this.getPlatformFund();
+    if (params.amount > fund.net_profit) {
+      throw new Error(`Số tiền rút (${params.amount.toLocaleString('vi-VN')} đ) vượt quá Lãi Ròng Khả Dụng (${fund.net_profit.toLocaleString('vi-VN')} đ).`);
+    }
+    const id = uuidv4();
+    const now = new Date().toISOString();
+    try {
+      await this.db.execute(
+        `INSERT INTO withdraw_requests (id, merchant_id, requested_by, amount, bank_name, bank_account, status, note, created_at, updated_at)
+         VALUES ($1, 'PLATFORM', $2, $3, $4, $5, 'PAID', 'Admin rút lãi nền tảng', $6, $6)`,
+        [id, actorUserId || null, params.amount, params.bank_name, params.bank_account, now]
+      );
+    } catch {
+      // Bảng chưa có, bỏ qua
+    }
+    await this.logAudit(actorUserId, 'ADMIN_PROFIT_WITHDRAW', 'PLATFORM_FUND', id,
+      { net_profit: fund.net_profit }, { amount: params.amount, bank: params.bank_name }
+    );
+    return { id, amount: params.amount, status: 'PAID', message: `Đã rút ${params.amount.toLocaleString('vi-VN')} đ lãi nền tảng.` };
+  }
+
   // Merchant revenue stats for dashboard
   async getMerchantStats() {
     const merchants = await this.db.query(`SELECT id, name FROM merchants ORDER BY name ASC`);

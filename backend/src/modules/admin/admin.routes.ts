@@ -54,4 +54,8 @@ router.post('/settlements/:id/reject', requireRoles('ADMIN'), (req, res, next) =
 
 router.post('/withdraw-requests/:id/approve', requireRoles('ADMIN'), (req, res, next) => controller.approveWithdraw(req, res, next));
 
+// Platform Fund (Admin only)
+router.get('/platform-fund', requireRoles('ADMIN'), (req, res, next) => controller.getPlatformFund(req, res, next));
+router.post('/platform-fund/withdraw', requireRoles('ADMIN'), (req, res, next) => controller.adminWithdrawProfit(req, res, next));
+
 export default router;
