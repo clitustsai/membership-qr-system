@@ -206,155 +206,69 @@
 
     <!-- TAB: PLATFORM FUND (Admin only) -->
     <section id="pane-platform-fund" class="hidden space-y-6">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold text-text-primary">Quỹ Nền Tảng & Lãi Ròng</h2>
-          <p class="text-xs text-text-secondary">Theo dõi dòng tiền thực tế, hoa hồng, chi phí khuyến mãi và lợi nhuận khả dụng</p>
-        </div>
-        <button onclick="loadPlatformFund()" class="px-3 py-2 border border-border rounded-xl text-xs font-semibold hover:bg-surface-muted flex items-center gap-1">
-          <span class="material-symbols-outlined text-sm">refresh</span> Làm mới
-        </button>
+      <div>
+        <h2 class="text-base font-bold text-text-primary">Quỹ Nền Tảng & Lãi Ròng</h2>
+        <p class="text-xs text-text-secondary">Dòng tiền thực tế, hoa hồng nền tảng và rút lợi nhuận</p>
       </div>
 
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-surface p-5 rounded-2xl border-2 border-primary shadow-xs">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-text-secondary uppercase tracking-wider">Quỹ Tiền Mặt</span>
-            <span class="material-symbols-outlined text-primary text-xl">account_balance</span>
-          </div>
+          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Quỹ Tiền Mặt</div>
           <div id="fund-cash" class="text-2xl font-extrabold text-primary tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Tổng tiền khách đã nạp vào NH</div>
+          <div class="text-xs text-text-secondary mt-1">Tổng khách đã nạp vào ví</div>
         </div>
         <div class="bg-surface p-5 rounded-2xl border border-warning/40 shadow-xs">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-text-secondary uppercase tracking-wider">Nghĩa Vụ Đối Tác</span>
-            <span class="material-symbols-outlined text-warning text-xl">handshake</span>
-          </div>
+          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Nghĩa Vụ Đối Tác</div>
           <div id="fund-pending" class="text-2xl font-extrabold text-warning tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Phần 70% chưa giải ngân cho ĐT</div>
+          <div class="text-xs text-text-secondary mt-1">Phần 70% chưa giải ngân</div>
         </div>
         <div class="bg-surface p-5 rounded-2xl border border-success/40 shadow-xs">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-text-secondary uppercase tracking-wider">Hoa Hồng Thu Được</span>
-            <span class="material-symbols-outlined text-success text-xl">percent</span>
-          </div>
+          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Hoa Hồng (30%)</div>
           <div id="fund-commission" class="text-2xl font-extrabold text-success tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">30% từ các giao dịch đã đối soát</div>
+          <div class="text-xs text-text-secondary mt-1">Thu từ giao dịch thanh toán</div>
         </div>
         <div id="fund-net-card" class="bg-surface p-5 rounded-2xl border-2 border-success shadow-xs">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-text-secondary uppercase tracking-wider">Lãi Ròng Khả Dụng</span>
-            <span class="material-symbols-outlined text-success text-xl">savings</span>
-          </div>
+          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Lãi Ròng Khả Dụng</div>
           <div id="fund-net" class="text-2xl font-extrabold text-success tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Hoa hồng - Khuyến mãi - Đã rút</div>
+          <div class="text-xs text-text-secondary mt-1">Hoa hồng - Tiền thưởng - Đã rút</div>
         </div>
       </div>
 
-      <!-- Alert low fund -->
+      <!-- Alert -->
       <div id="fund-alert" class="hidden p-4 bg-error-container border border-error/30 rounded-2xl flex items-start gap-3">
         <span class="material-symbols-outlined text-error text-2xl">warning</span>
         <div>
-          <div class="text-sm font-bold text-error">⚠️ Cảnh báo: Quỹ tiền mặt thấp hơn nghĩa vụ đối tác!</div>
-          <div class="text-xs text-error/80 mt-0.5">Cần nạp thêm tiền vào quỹ hoặc giảm chi phí khuyến mãi để tránh mất khả năng thanh toán.</div>
+          <div class="text-sm font-bold text-error">⚠️ Quỹ tiền mặt thấp hơn nghĩa vụ đối tác!</div>
+          <div class="text-xs text-error/80 mt-0.5">Cần kiểm tra lại dòng tiền trước khi giải ngân thêm.</div>
         </div>
       </div>
 
-      <!-- Fund Breakdown -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Phân tích dòng tiền -->
-        <div class="bg-surface rounded-2xl border border-border shadow-xs p-5 space-y-3">
-          <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider border-b border-border pb-3 flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm text-primary">analytics</span> Phân tích Dòng Tiền
-          </h3>
-          <div class="space-y-2 text-xs">
-            <div class="flex justify-between items-center py-2 border-b border-border">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-primary"></span>
-                <span class="text-text-primary font-semibold">Tổng tiền mặt nạp vào</span>
-              </div>
-              <span id="breakdown-cash" class="font-extrabold text-primary tabular-nums">0 đ</span>
-            </div>
-            <div class="flex justify-between items-center py-2 border-b border-border">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-warning"></span>
-                <span class="text-text-primary font-semibold">Chi phí khuyến mãi (tiền thưởng)</span>
-              </div>
-              <span id="breakdown-bonus" class="font-bold text-warning tabular-nums">0 đ</span>
-            </div>
-            <div class="flex justify-between items-center py-2 border-b border-border">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-success"></span>
-                <span class="text-text-primary font-semibold">Hoa hồng nền tảng (30%)</span>
-              </div>
-              <span id="breakdown-commission" class="font-bold text-success tabular-nums">0 đ</span>
-            </div>
-            <div class="flex justify-between items-center py-2 border-b border-border">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-secondary"></span>
-                <span class="text-text-primary font-semibold">Đã trả đối tác (70%)</span>
-              </div>
-              <span id="breakdown-paid" class="font-bold text-secondary tabular-nums">0 đ</span>
-            </div>
-            <div class="flex justify-between items-center py-2">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-error"></span>
-                <span class="text-text-primary font-semibold">Đã rút lãi nền tảng</span>
-              </div>
-              <span id="breakdown-withdrawn" class="font-bold text-error tabular-nums">0 đ</span>
-            </div>
-          </div>
+      <!-- Rút lãi Admin -->
+      <div class="max-w-md bg-surface rounded-2xl border-2 border-success/30 shadow-xs p-5 space-y-4">
+        <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider border-b border-border pb-3 flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm text-success">output</span> Rút Lợi Nhuận Nền Tảng
+        </h3>
+        <div class="p-3 bg-success-container rounded-xl text-xs">
+          <div class="text-text-secondary">Lãi ròng khả dụng:</div>
+          <div id="profit-available" class="text-xl font-extrabold text-success tabular-nums mt-0.5">0 đ</div>
         </div>
-
-        <!-- Rút lãi Admin -->
-        <div class="bg-surface rounded-2xl border-2 border-success/30 shadow-xs p-5 space-y-4">
-          <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider border-b border-border pb-3 flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm text-success">output</span> Rút Lợi Nhuận Nền Tảng
-          </h3>
-          <div class="p-3 bg-success-container rounded-xl text-xs">
-            <div class="text-text-secondary">Lãi ròng khả dụng hiện tại:</div>
-            <div id="profit-available" class="text-xl font-extrabold text-success tabular-nums mt-0.5">0 đ</div>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold mb-1">Tên ngân hàng</label>
+            <input type="text" id="profit-bank-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Vietcombank, MB Bank">
           </div>
-          <div class="space-y-3 text-xs">
-            <div>
-              <label class="block font-semibold mb-1">Tên ngân hàng thụ hưởng</label>
-              <input type="text" id="profit-bank-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Vietcombank, MB Bank...">
-            </div>
-            <div>
-              <label class="block font-semibold mb-1">Số tài khoản</label>
-              <input type="text" id="profit-bank-acc" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: 1234567890">
-            </div>
-            <div>
-              <label class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
-              <input type="number" id="profit-amount" class="w-full px-3 py-2 border border-border rounded-lg tabular-nums" step="100000">
-            </div>
-            <button onclick="submitProfitWithdraw()" class="w-full py-2.5 bg-success hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow">
-              <span class="material-symbols-outlined text-sm">output</span> Tạo lệnh rút lãi
-            </button>
+          <div>
+            <label class="block font-semibold mb-1">Số tài khoản</label>
+            <input type="text" id="profit-bank-acc" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: 1234567890">
           </div>
-        </div>
-      </div>
-
-      <!-- Sổ cái dòng tiền 4 loại -->
-      <div class="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
-        <div class="p-4 border-b border-border">
-          <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider">Sổ Cái Kiểm Toán Dòng Tiền</h3>
-          <p class="text-[11px] text-text-secondary mt-0.5">4 loại bút toán: Nạp tiền mặt • Tiền thưởng • Trả đối tác • Rút lãi</p>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
-              <tr>
-                <th class="py-3 px-4">Thời gian</th>
-                <th class="py-3 px-4">Loại bút toán</th>
-                <th class="py-3 px-4">Tài khoản / Cơ sở</th>
-                <th class="py-3 px-4">Số tiền</th>
-                <th class="py-3 px-4">Mô tả</th>
-              </tr>
-            </thead>
-            <tbody id="fund-ledger-tbody" class="divide-y divide-border"></tbody>
-          </table>
+          <div>
+            <label class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
+            <input type="number" id="profit-amount" class="w-full px-3 py-2 border border-border rounded-lg tabular-nums" step="100000">
+          </div>
+          <button onclick="submitProfitWithdraw()" class="w-full py-2.5 bg-success hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow">
+            <span class="material-symbols-outlined text-sm">output</span> Tạo lệnh rút lãi
+          </button>
         </div>
       </div>
     </section>
@@ -2206,59 +2120,14 @@
         document.getElementById('fund-commission').textContent = fmt(d.total_commission);
         document.getElementById('fund-net').textContent = fmt(d.net_profit);
         document.getElementById('profit-available').textContent = fmt(d.net_profit);
-        document.getElementById('profit-amount').value = Math.max(0, d.net_profit);
+        document.getElementById('profit-amount').value = Math.max(0, Math.floor(d.net_profit));
 
-        document.getElementById('breakdown-cash').textContent = fmt(d.total_cash);
-        document.getElementById('breakdown-bonus').textContent = '-' + fmt(d.total_bonus);
-        document.getElementById('breakdown-commission').textContent = '+' + fmt(d.total_commission);
-        document.getElementById('breakdown-paid').textContent = '-' + fmt(d.total_paid);
-        document.getElementById('breakdown-withdrawn').textContent = '-' + fmt(d.total_admin_withdrawn);
-
-        // Alert low fund
         const alert = document.getElementById('fund-alert');
         if (d.is_low_fund) alert.classList.remove('hidden');
         else alert.classList.add('hidden');
-
-        // Net card color
-        const card = document.getElementById('fund-net-card');
-        if (d.net_profit < 0) {
-          card.className = card.className.replace('border-success', 'border-error');
-          document.getElementById('fund-net').className = 'text-2xl font-extrabold text-error tabular-nums';
-        }
-
-        // Demo ledger
-        renderFundLedger(d);
-
-        if (d.demo) showToast('Đang hiển thị dữ liệu demo — chưa có giao dịch thật', 'info');
       } catch (err) {
         console.warn('Platform fund error:', err.message);
       }
-    }
-
-    function renderFundLedger(d) {
-      const tbody = document.getElementById('fund-ledger-tbody');
-      const rows = [
-        { type: 'TOPUP', label: 'Nạp tiền mặt', icon: 'arrow_downward', color: 'text-primary', amount: d.total_cash, desc: 'Khách hàng nạp vào tài khoản ngân hàng nền tảng' },
-        { type: 'BONUS', label: 'Tiền thưởng tặng khách', icon: 'redeem', color: 'text-warning', amount: -d.total_bonus, desc: 'Chi phí khuyến mãi gói nạp' },
-        { type: 'COMMISSION', label: 'Hoa hồng nền tảng (30%)', icon: 'percent', color: 'text-success', amount: d.total_commission, desc: 'Thu từ giao dịch thanh toán qua ví' },
-        { type: 'PAYOUT', label: 'Trả tiền đối tác (70%)', icon: 'arrow_upward', color: 'text-secondary', amount: -d.total_paid, desc: 'Giải ngân đã phê duyệt cho các cơ sở' },
-        { type: 'WITHDRAW', label: 'Rút lãi nền tảng', icon: 'output', color: 'text-error', amount: -d.total_admin_withdrawn, desc: 'Admin rút lợi nhuận' },
-      ];
-      tbody.innerHTML = rows.map(r => `
-        <tr class="hover:bg-surface-muted/50">
-          <td class="py-3 px-4 text-text-secondary tabular-nums">${new Date().toLocaleDateString('vi-VN')}</td>
-          <td class="py-3 px-4">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-surface-muted ${r.color}">
-              <span class="material-symbols-outlined text-xs">${r.icon}</span>${r.label}
-            </span>
-          </td>
-          <td class="py-3 px-4 text-text-secondary">Nền tảng</td>
-          <td class="py-3 px-4 font-extrabold tabular-nums ${r.color}">
-            ${r.amount >= 0 ? '+' : ''}${Number(r.amount).toLocaleString('vi-VN')} đ
-          </td>
-          <td class="py-3 px-4 text-text-secondary">${r.desc}</td>
-        </tr>
-      `).join('');
     }
 
     async function submitProfitWithdraw() {

@@ -239,7 +239,7 @@ export async function seedDatabase(db: DBClient): Promise<void> {
   await db.execute(
     `INSERT INTO commission_rules (id, rule_type, percentage, fixed_amount, min_amount, max_amount, is_active, priority) VALUES
      ($1, 'MEMBER_DISCOUNT', 10.0, 0, 0, 200000, 1, 10),
-     ($2, 'PLATFORM_COMMISSION', 5.0, 0, 0, NULL, 1, 5),
+     ($2, 'PLATFORM_COMMISSION', 30.0, 0, 0, NULL, 1, 5),
      ($3, 'PARTNER_FEE', 2.0, 0, 0, NULL, 1, 1)`,
     [uuidv4(), uuidv4(), uuidv4()]
   );

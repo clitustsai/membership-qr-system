@@ -34,8 +34,13 @@ export class AdminService {
   async getMetrics() {
     const totalMembers = await this.db.queryOne(`SELECT COUNT(*) as count FROM users`);
     const totalMerchants = await this.db.queryOne(`SELECT COUNT(*) as count FROM merchants WHERE status = 'ACTIVE'`);
-    const totalTopup = await this.db.queryOne(`SELECT SUM(amount) as total FROM topup_orders WHERE status = 'COMPLETED'`);
-    const totalPayments = await this.db.queryOne(`SELECT SUM(payable_amount) as total, SUM(platform_fee) as fees FROM payment_transactions WHERE status = 'CONFIRMED'`);
+    // Đọc tổng tiền nạp từ wallet_ledger_entries (CREDIT/TOPUP) vì demo dùng quickLogin
+    const totalTopup = await this.db.queryOne(
+      `SELECT COALESCE(SUM(amount), 0) as total FROM wallet_ledger_entries WHERE entry_type = 'CREDIT' AND reference_type = 'TOPUP'`
+    );
+    const totalPayments = await this.db.queryOne(
+      `SELECT COALESCE(SUM(payable_amount), 0) as total, COALESCE(SUM(platform_fee), 0) as fees FROM payment_transactions WHERE status = 'CONFIRMED'`
+    );
     const pendingSettlements = await this.db.queryOne(
       `SELECT COUNT(*) as count, COALESCE(SUM(total_net), 0) as total_net
        FROM settlement_batches
@@ -469,70 +474,56 @@ export class AdminService {
   }
 
   async getPlatformFund() {
-    // 1. Tổng tiền mặt thực nạp vào ngân hàng (từ topup orders)
+    // 1. Tổng tiền mặt thực khách đã nạp (từ wallet ledger CREDIT/TOPUP)
     const topupData = await this.db.queryOne(
-      `SELECT COALESCE(SUM(amount), 0) as total_cash FROM topup_orders WHERE status = 'COMPLETED'`
+      `SELECT COALESCE(SUM(amount), 0) as total_cash FROM wallet_ledger_entries WHERE entry_type = 'CREDIT' AND reference_type = 'TOPUP'`
     );
-    // 2. Tổng tiền thưởng đã tặng khách (chi phí khuyến mãi)
+    // 2. Tổng tiền thưởng đã tặng (promotional_amount trong ledger)
     const bonusData = await this.db.queryOne(
-      `SELECT COALESCE(SUM(bonus_amount), 0) as total_bonus FROM topup_orders WHERE status = 'COMPLETED'`
+      `SELECT COALESCE(SUM(promotional_amount), 0) as total_bonus FROM wallet_ledger_entries WHERE entry_type = 'CREDIT' AND reference_type = 'TOPUP'`
     );
-    // 3. Tổng hoa hồng nền tảng thu được từ giao dịch (30%)
+    // 3. Hoa hồng nền tảng (30% từ payment transactions)
     const commData = await this.db.queryOne(
       `SELECT COALESCE(SUM(platform_fee), 0) as total_commission FROM payment_transactions WHERE status = 'CONFIRMED'`
     );
-    // 4. Tổng đã trả cho đối tác (70%) - đã approved
+    // 4. Đã trả đối tác (approved settlements)
     const paidData = await this.db.queryOne(
       `SELECT COALESCE(SUM(total_net), 0) as total_paid FROM settlement_batches WHERE status = 'APPROVED'`
     );
-    // 5. Tổng rút lãi Admin đã thực hiện
-    const adminWithdrawData = await this.db.queryOne(
-      `SELECT COALESCE(SUM(amount), 0) as total_withdrawn FROM withdraw_requests WHERE status = 'PAID' AND merchant_id = 'PLATFORM'`
-    ).catch(() => ({ total_withdrawn: 0 }));
-    // 6. Tổng nghĩa vụ phải trả đối tác (70% chưa thanh toán)
-    const pendingPayoutData = await this.db.queryOne(
+    // 5. Admin đã rút lãi
+    let adminWithdrawn = 0;
+    try {
+      const aw = await this.db.queryOne(
+        `SELECT COALESCE(SUM(amount), 0) as total FROM withdraw_requests WHERE status = 'PAID' AND merchant_id = 'PLATFORM'`
+      );
+      adminWithdrawn = Number(aw?.total || 0);
+    } catch { /* bảng chưa tạo */ }
+    // 6. Nghĩa vụ chưa trả (70% chưa giải ngân)
+    const pendingPayData = await this.db.queryOne(
       `SELECT COALESCE(SUM(merchant_net_amount), 0) as pending FROM payment_transactions WHERE status = 'CONFIRMED'`
     );
-    const totalPendingPayout = Math.max(0, Number(pendingPayoutData?.pending || 0) - Number(paidData?.total_paid || 0));
 
     const totalCash = Number(topupData?.total_cash || 0);
     const totalBonus = Number(bonusData?.total_bonus || 0);
     const totalCommission = Number(commData?.total_commission || 0);
     const totalPaid = Number(paidData?.total_paid || 0);
-    const totalAdminWithdrawn = Number(adminWithdrawData?.total_withdrawn || 0);
+    const pendingPayout = Math.max(0, Number(pendingPayData?.pending || 0) - totalPaid);
 
-    // Lãi ròng = Hoa hồng thu - Chi phí khuyến mãi - Đã rút
-    const netProfit = totalCommission - totalBonus - totalAdminWithdrawn;
-    // Quỹ tiền mặt thực = Tổng nạp - Đã trả đối tác - Đã rút lãi
-    const cashFund = totalCash - totalPaid - totalAdminWithdrawn;
-    // Cảnh báo nếu quỹ < nghĩa vụ
-    const isLowFund = cashFund < totalPendingPayout;
-
-    // Demo data nếu chưa có giao dịch thật
-    if (totalCash === 0) {
-      return {
-        total_cash: 10000000,
-        total_bonus: 1000000,
-        total_commission: 3900000,
-        total_paid: 0,
-        total_admin_withdrawn: 0,
-        net_profit: 2900000,
-        cash_fund: 10000000,
-        pending_payout: 9100000,
-        is_low_fund: false,
-        demo: true,
-      };
-    }
+    // Lãi ròng = Hoa hồng - Tiền thưởng - Đã rút lãi
+    const netProfit = totalCommission - totalBonus - adminWithdrawn;
+    // Quỹ tiền mặt = Tổng nạp - Đã trả ĐT - Đã rút lãi
+    const cashFund = totalCash - totalPaid - adminWithdrawn;
+    const isLowFund = cashFund < pendingPayout && pendingPayout > 0;
 
     return {
       total_cash: totalCash,
       total_bonus: totalBonus,
       total_commission: totalCommission,
       total_paid: totalPaid,
-      total_admin_withdrawn: totalAdminWithdrawn,
-      net_profit: netProfit,
+      total_admin_withdrawn: adminWithdrawn,
+      net_profit: Math.max(0, netProfit),
       cash_fund: cashFund,
-      pending_payout: totalPendingPayout,
+      pending_payout: pendingPayout,
       is_low_fund: isLowFund,
       demo: false,
     };
