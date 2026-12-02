@@ -45,6 +45,20 @@ export class AuthController {
     }
   }
 
+  async quickLogin(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { email, fullName, phone, pin } = req.body;
+      if (!email) {
+        res.status(400).json({ success: false, error: 'Email là bắt buộc.' });
+        return;
+      }
+      const result = await authService.quickLogin({ email, fullName, phone, pin });
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async adminLogin(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { email, otpOrPassword } = req.body;

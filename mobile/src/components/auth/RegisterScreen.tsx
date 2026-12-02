@@ -16,74 +16,40 @@ export const RegisterScreen: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [pin, setPin] = useState('');
-  const [otp, setOtp] = useState('');
-
-  const [isOtpSent, setIsOtpSent] = useState(false);
-  const [isLoadingOtp, setIsLoadingOtp] = useState(false);
-  const [isRegistering, setIsRegistering] = useState(false);
-  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
-
-  const handleSendOtp = async () => {
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      showToast('Vui lòng nhập Email hợp lệ', 'error');
-      return;
-    }
-    if (!fullName.trim() || !phone.trim()) {
-      showToast('Vui lòng nhập họ tên và số điện thoại', 'error');
-      return;
-    }
-
-    setIsLoadingOtp(true);
-    try {
-      const res = await Api.sendOtp(cleanEmail, phone.trim(), 'REGISTER');
-      setIsOtpSent(true);
-      if (res.devOtp) {
-        setDevOtpHint(res.devOtp);
-        setOtp(res.devOtp);
-      }
-      showToast(res.message || 'Mã OTP đăng ký đã được gửi đến email!', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Lỗi gửi mã OTP', 'error');
-    } finally {
-      setIsLoadingOtp(false);
-    }
-  };
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleRegister = async () => {
-    if (!fullName.trim() || !phone.trim() || !email.trim()) {
-      showToast('Vui lòng điền đầy đủ thông tin', 'error');
+    if (!fullName.trim()) {
+      showToast('Vui lòng nhập họ và tên', 'error');
+      return;
+    }
+    if (!phone.trim()) {
+      showToast('Vui lòng nhập số điện thoại', 'error');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      showToast('Vui lòng nhập Email hợp lệ', 'error');
       return;
     }
     if (pin.length !== 6) {
       showToast('Mã PIN phải đủ 6 chữ số', 'error');
       return;
     }
-    if (!otp.trim()) {
-      showToast('Vui lòng nhập mã OTP 6 số', 'error');
-      return;
-    }
 
-    setIsRegistering(true);
+    setIsLoading(true);
     try {
-      const res = await Api.register({
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        email: email.trim().toLowerCase(),
-        otp: otp.trim(),
-        pin: pin.trim(),
-      });
+      const res = await Api.quickLogin(email.trim().toLowerCase(), fullName.trim(), phone.trim(), pin.trim());
       setAuthSession({
         token: res.token,
         user: res.user,
         wallet: res.wallet,
         activeRole: res.activeRole,
       });
-      showToast('Đăng ký tài khoản thành công!', 'success');
+      showToast('Đăng ký thành công!', 'success');
     } catch (err: any) {
-      showToast(err.message || 'Đăng ký không thành công', 'error');
+      showToast(err.message || 'Đăng ký không thành công. Thử lại sau.', 'error');
     } finally {
-      setIsRegistering(false);
+      setIsLoading(false);
     }
   };
 
@@ -105,7 +71,7 @@ export const RegisterScreen: React.FC = () => {
             <Text style={styles.badgePromoText}>Ưu đãi Hội viên VIP giảm 10% trọn đời</Text>
           </View>
           <Text style={styles.title}>{t.registerTitle}</Text>
-          <Text style={styles.subtitle}>{t.registerSubtitle}</Text>
+          <Text style={styles.subtitle}>Đăng ký nhanh — không cần xác thực email</Text>
         </View>
 
         <View style={styles.formCard}>
@@ -148,40 +114,14 @@ export const RegisterScreen: React.FC = () => {
             leftIcon={<Ionicons name="lock-closed-outline" size={20} color={Colors.textSecondary} />}
           />
 
-          <View style={styles.otpSection}>
-            <Button
-              title={isOtpSent ? 'Gửi lại mã OTP qua Email' : t.sendOtpBtn}
-              onPress={handleSendOtp}
-              loading={isLoadingOtp}
-              variant={isOtpSent ? 'outline' : 'secondary'}
-              size="md"
-            />
-
-            {isOtpSent && (
-              <Input
-                label={t.otpLabel}
-                placeholder={t.otpPlaceholder}
-                value={otp}
-                onChangeText={setOtp}
-                keyboardType="number-pad"
-                maxLength={6}
-                leftIcon={<Ionicons name="key-outline" size={20} color={Colors.textSecondary} />}
-                helper={devOtpHint ? `Mã xác thực kiểm thử: ${devOtpHint}` : 'Nhập mã 6 chữ số đã gửi đến email'}
-                containerStyle={{ marginTop: 12, marginBottom: 4 }}
-              />
-            )}
-          </View>
-
-          {isOtpSent && (
-            <Button
-              title={t.registerBtn}
-              onPress={handleRegister}
-              loading={isRegistering}
-              variant="primary"
-              size="lg"
-              style={styles.registerBtn}
-            />
-          )}
+          <Button
+            title="Đăng ký ngay"
+            onPress={handleRegister}
+            loading={isLoading}
+            variant="primary"
+            size="lg"
+            style={styles.registerBtn}
+          />
 
           <TouchableOpacity
             onPress={() => navigateTo('AUTH_LOGIN')}
@@ -238,10 +178,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     padding: 20,
     ...Shadows.card,
-  },
-  otpSection: {
-    marginTop: 4,
-    marginBottom: 8,
   },
   registerBtn: {
     marginTop: 8,

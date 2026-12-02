@@ -235,6 +235,22 @@ async function request<T>(endpoint: string, options: RequestInit = {}, retries =
 }
 
 export const Api = {
+  async quickLogin(email: string, fullName?: string, phone?: string, pin?: string) {
+    const res = await request<any>('/auth/quick-login', {
+      method: 'POST',
+      body: JSON.stringify({ email, fullName, phone, pin }),
+    });
+    setAuthToken(res.token);
+    const user = normalizeUser(res.user);
+    return {
+      token: res.token as string,
+      user,
+      wallet: normalizeWallet(res.wallet, user.id),
+      roles: (res.roles || ['MEMBER']) as UserRole[],
+      activeRole: (res.activeRole || 'MEMBER') as UserRole,
+    };
+  },
+
   // Auth
   async sendOtp(email: string, phone?: string, purpose: 'LOGIN' | 'REGISTER' = 'LOGIN') {
     return await request<{ success: boolean; message: string; devOtp?: string }>('/auth/send-otp', {

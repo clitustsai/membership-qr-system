@@ -401,6 +401,86 @@ export class AuthService {
     };
   }
 
+  async quickLogin(params: {
+    email: string;
+    fullName?: string;
+    phone?: string;
+    pin?: string;
+  }): Promise<{ token: string; user: any; wallet: any; roles: UserRole[]; activeRole: UserRole }> {
+    const cleanEmail = params.email.trim().toLowerCase();
+
+    // Find or create user
+    let user = await this.db.queryOne(`SELECT * FROM users WHERE email = $1`, [cleanEmail]);
+
+    if (!user) {
+      // Auto-create new account
+      const newUserId = uuidv4();
+      const fullName = params.fullName?.trim() || cleanEmail.split('@')[0];
+      await this.db.execute(
+        `INSERT INTO users (id, phone, email, full_name, preferred_locale, status, pin_hash)
+         VALUES ($1, $2, $3, $4, 'vi', 'ACTIVE', $5)`,
+        [newUserId, params.phone || null, cleanEmail, fullName, params.pin || null]
+      );
+      await this.db.execute(
+        `INSERT INTO role_assignments (id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+        [uuidv4(), newUserId]
+      );
+      await this.db.execute(
+        `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status)
+         VALUES ($1, $2, 0.00, 0.00, 'ACTIVE')`,
+        [uuidv4(), newUserId]
+      );
+      user = await this.db.queryOne(`SELECT * FROM users WHERE id = $1`, [newUserId]);
+    } else {
+      // Update info if provided
+      if (params.fullName && !user.full_name) {
+        await this.db.execute(`UPDATE users SET full_name = $1 WHERE id = $2`, [params.fullName.trim(), user.id]);
+      }
+      if (params.phone && !user.phone) {
+        await this.db.execute(`UPDATE users SET phone = $1 WHERE id = $2`, [params.phone.trim(), user.id]);
+      }
+      if (params.pin && !user.pin_hash) {
+        await this.db.execute(`UPDATE users SET pin_hash = $1 WHERE id = $2`, [params.pin.trim(), user.id]);
+      }
+    }
+
+    await this.ensureEmailPolicyRole(user.id, cleanEmail);
+
+    const roleAssignments = await this.db.query(
+      `SELECT ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, b.name as branch_name
+       FROM role_assignments ra
+       LEFT JOIN merchants m ON ra.merchant_id = m.id
+       LEFT JOIN branches b ON ra.branch_id = b.id
+       WHERE ra.user_id = $1`,
+      [user.id]
+    );
+    const roles = roleAssignments.map(r => r.role as UserRole);
+    const defaultAssignment = roleAssignments[0] || { role: 'MEMBER' };
+    const activeRole = (this.resolveFixedRoleForEmail(cleanEmail) || defaultAssignment.role || 'MEMBER') as UserRole;
+
+    const wallet = await this.db.queryOne(`SELECT * FROM member_wallets WHERE user_id = $1`, [user.id]);
+
+    const payload: AuthTokenPayload = {
+      userId: user.id,
+      email: user.email,
+      phone: user.phone,
+      roles,
+      activeRole,
+      merchantId: defaultAssignment.merchant_id || null,
+      branchId: defaultAssignment.branch_id || null,
+    };
+
+    const token = jwt.sign(payload, env.JWT_SECRET, { expiresIn: '7d' });
+
+    return {
+      token,
+      user: { ...user, merchant_name: defaultAssignment.merchant_name || null, branch_name: defaultAssignment.branch_name || null },
+      wallet: wallet || { balance: 0, promotional_balance: 0, status: 'ACTIVE' },
+      roles,
+      activeRole,
+    };
+  }
+
   async adminLogin(params: { email: string; otpOrPassword?: string }): Promise<{
     token: string;
     user: any;

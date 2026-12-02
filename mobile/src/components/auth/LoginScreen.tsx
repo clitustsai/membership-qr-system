@@ -11,51 +11,19 @@ import { Api } from '../../services/api';
 
 export const LoginScreen: React.FC = () => {
   const { t, navigateTo, showToast, setAuthSession } = useApp();
-  const [identifier, setIdentifier] = useState('');
-  const [otp, setOtp] = useState('');
-  const [isOtpSent, setIsOtpSent] = useState(false);
-  const [isLoadingOtp, setIsLoadingOtp] = useState(false);
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSendOtp = async () => {
-    const cleanInput = identifier.trim().toLowerCase();
-    if (!cleanInput || !cleanInput.includes('@')) {
-      showToast('Vui lòng nhập địa chỉ Email hợp lệ để nhận OTP', 'error');
-      return;
-    }
-
-    setIsLoadingOtp(true);
-    showToast('Đang kết nối máy chủ, vui lòng chờ...', 'info');
-    try {
-      const res = await Api.sendOtp(cleanInput, undefined, 'LOGIN');
-      setIsOtpSent(true);
-      if (res.devOtp) {
-        setDevOtpHint(res.devOtp);
-        setOtp(res.devOtp);
-      }
-      showToast(res.message || 'Mã OTP đã được gửi đến Email của bạn!', 'success');
-    } catch (err: any) {
-      showToast(err.message || 'Không thể kết nối máy chủ. Vui lòng thử lại sau 30 giây.', 'error');
-    } finally {
-      setIsLoadingOtp(false);
-    }
-  };
-
-  const handleVerifyLogin = async () => {
-    const cleanInput = identifier.trim().toLowerCase();
-    if (!cleanInput || !cleanInput.includes('@')) {
+  const handleLogin = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
       showToast('Vui lòng nhập địa chỉ Email hợp lệ', 'error');
       return;
     }
-    if (!otp.trim()) {
-      showToast('Vui lòng nhập mã OTP 6 số', 'error');
-      return;
-    }
 
-    setIsVerifying(true);
+    setIsLoading(true);
     try {
-      const res = await Api.verifyOtp(cleanInput, otp.trim());
+      const res = await Api.quickLogin(cleanEmail);
       setAuthSession({
         token: res.token,
         user: res.user,
@@ -64,9 +32,9 @@ export const LoginScreen: React.FC = () => {
       });
       showToast('Đăng nhập thành công!', 'success');
     } catch (err: any) {
-      showToast(err.message || 'Mã OTP không chính xác hoặc đã hết hạn', 'error');
+      showToast(err.message || 'Không thể kết nối máy chủ. Thử lại sau.', 'error');
     } finally {
-      setIsVerifying(false);
+      setIsLoading(false);
     }
   };
 
@@ -83,85 +51,45 @@ export const LoginScreen: React.FC = () => {
             <Ionicons name="shield-checkmark" size={30} color={Colors.onPrimary} />
           </View>
           <Text style={styles.title}>{t.loginTitle}</Text>
-          <Text style={styles.subtitle}>Xác thực an toàn qua Email OTP</Text>
+          <Text style={styles.subtitle}>Đăng nhập nhanh — không cần mật khẩu</Text>
         </View>
 
         <View style={styles.formCard}>
           <Input
             label="Địa chỉ Email"
-            placeholder="Nhập email (VD: phamtheants@gmail.com)"
-            value={identifier}
-            onChangeText={(txt) => {
-              setIdentifier(txt);
-              if (isOtpSent) {
-                setIsOtpSent(false);
-                setOtp('');
-                setDevOtpHint(null);
-              }
-            }}
+            placeholder="Nhập email của bạn"
+            value={email}
+            onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
             leftIcon={<Ionicons name="mail-outline" size={20} color={Colors.textSecondary} />}
           />
 
-          {!isOtpSent ? (
-            <Button
-              title={t.sendOtpBtn}
-              onPress={handleSendOtp}
-              loading={isLoadingOtp}
-              variant="primary"
-              size="lg"
-              style={styles.actionBtn}
-            />
-          ) : (
-            <>
-              <Input
-                label={t.otpLabel}
-                placeholder={t.otpPlaceholder}
-                value={otp}
-                onChangeText={setOtp}
-                keyboardType="number-pad"
-                maxLength={6}
-                leftIcon={<Ionicons name="key-outline" size={20} color={Colors.textSecondary} />}
-                helper={devOtpHint ? `Mã OTP môi trường kiểm thử: ${devOtpHint}` : 'Nhập mã 6 số đã gửi vào hộp thư Gmail'}
-              />
-
-              <Button
-                title={t.loginBtn}
-                onPress={handleVerifyLogin}
-                loading={isVerifying}
-                variant="primary"
-                size="lg"
-                style={styles.actionBtn}
-              />
-
-              <TouchableOpacity
-                onPress={handleSendOtp}
-                disabled={isLoadingOtp}
-                style={styles.resendBtn}
-              >
-                <Text style={styles.resendText}>{t.resendOtpBtn}</Text>
-              </TouchableOpacity>
-            </>
-          )}
+          <Button
+            title="Đăng nhập"
+            onPress={handleLogin}
+            loading={isLoading}
+            variant="primary"
+            size="lg"
+            style={styles.actionBtn}
+          />
 
           <TouchableOpacity
             onPress={() => navigateTo('AUTH_REGISTER')}
             style={styles.switchAuthBtn}
           >
-            <Text style={styles.switchAuthText}>{t.noAccount}</Text>
+            <Text style={styles.switchAuthText}>Chưa có tài khoản? Đăng ký ngay</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Role routing policy info */}
-        <View style={styles.policyBox}>
-          <View style={styles.policyHeader}>
+        <View style={styles.infoBox}>
+          <View style={styles.infoHeader}>
             <Ionicons name="information-circle-outline" size={18} color={Colors.primary} />
-            <Text style={styles.policyTitle}>Phân luồng tài khoản theo Email</Text>
+            <Text style={styles.infoTitle}>Phân quyền theo Email</Text>
           </View>
-          <Text style={styles.policyLine}>• phamtheants@gmail.com → Chủ cơ sở (Owner)</Text>
-          <Text style={styles.policyLine}>• anmsat8@gmail.com → Nhân viên thu ngân</Text>
-          <Text style={styles.policyLine}>• Các email khác → Khách hàng / Hội viên</Text>
+          <Text style={styles.infoLine}>• phamtheants@gmail.com → Chủ cơ sở</Text>
+          <Text style={styles.infoLine}>• anmsat8@gmail.com → Thu ngân</Text>
+          <Text style={styles.infoLine}>• Các email khác → Hội viên</Text>
         </View>
       </ScrollView>
     </SafeContainer>
@@ -212,15 +140,6 @@ const styles = StyleSheet.create({
   actionBtn: {
     marginTop: 6,
   },
-  resendBtn: {
-    alignItems: 'center',
-    marginTop: 14,
-  },
-  resendText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.primary,
-  },
   switchAuthBtn: {
     alignItems: 'center',
     marginTop: 18,
@@ -233,7 +152,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.primary,
   },
-  policyBox: {
+  infoBox: {
     backgroundColor: Colors.secondaryContainer,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -241,18 +160,18 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 4,
   },
-  policyHeader: {
+  infoHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     marginBottom: 4,
   },
-  policyTitle: {
+  infoTitle: {
     fontSize: 13,
     fontWeight: '700',
     color: Colors.primary,
   },
-  policyLine: {
+  infoLine: {
     fontSize: 12,
     color: Colors.textPrimary,
     lineHeight: 18,
