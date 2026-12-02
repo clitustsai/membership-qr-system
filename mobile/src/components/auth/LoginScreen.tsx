@@ -26,6 +26,7 @@ export const LoginScreen: React.FC = () => {
     }
 
     setIsLoadingOtp(true);
+    showToast('Đang kết nối máy chủ, vui lòng chờ...', 'info');
     try {
       const res = await Api.sendOtp(cleanInput, undefined, 'LOGIN');
       setIsOtpSent(true);
@@ -35,7 +36,7 @@ export const LoginScreen: React.FC = () => {
       }
       showToast(res.message || 'Mã OTP đã được gửi đến Email của bạn!', 'success');
     } catch (err: any) {
-      showToast(err.message || 'Không thể gửi mã OTP. Kiểm tra kết nối máy chủ.', 'error');
+      showToast(err.message || 'Không thể kết nối máy chủ. Vui lòng thử lại sau 30 giây.', 'error');
     } finally {
       setIsLoadingOtp(false);
     }

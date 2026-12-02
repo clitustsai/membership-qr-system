@@ -167,7 +167,22 @@ function normalizePaymentIntent(raw: any): PaymentIntent {
   };
 }
 
-async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+// Wake up Render free tier (sleeps after 15 mins inactivity)
+let serverWokenUp = false;
+async function wakeUpServer(): Promise<void> {
+  if (serverWokenUp) return;
+  try {
+    const baseUrl = Config.API_URL.replace('/api', '');
+    await fetch(`${baseUrl}/health`, { method: 'GET' });
+    serverWokenUp = true;
+  } catch {
+    // Ignore wake-up errors
+  }
+}
+
+async function request<T>(endpoint: string, options: RequestInit = {}, retries = 2): Promise<T> {
+  await wakeUpServer();
+
   const token = await getAuthToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -180,16 +195,24 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   const url = `${Config.API_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
+  // Timeout 30s để chờ Render wake up
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+
   try {
     const res = await fetch(url, {
       ...options,
       headers,
+      signal: controller.signal,
     });
+    clearTimeout(timeoutId);
 
     const json = await res.json();
     if (!res.ok) {
       throw new Error(json?.error || json?.message || `Request failed (${res.status})`);
     }
+
+    serverWokenUp = true;
 
     // Unwrap standard backend envelope { success: true, data: ... }
     if (json && typeof json === 'object' && 'data' in json && json.data !== undefined && json.success !== false) {
@@ -198,6 +221,14 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
     return json as T;
   } catch (err: any) {
+    clearTimeout(timeoutId);
+    // Retry on network errors
+    if (retries > 0 && (err.name === 'AbortError' || err.message?.includes('network') || err.message?.includes('fetch'))) {
+      console.warn(`[API] Retrying ${endpoint}... (${retries} left)`);
+      serverWokenUp = false;
+      await new Promise(r => setTimeout(r, 3000));
+      return request<T>(endpoint, options, retries - 1);
+    }
     console.warn(`[API] ${endpoint} fetch issue:`, err.message);
     throw err;
   }
