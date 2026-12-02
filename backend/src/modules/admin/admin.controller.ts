@@ -207,6 +207,22 @@ export class AdminController {
     } catch (err) { next(err); }
   }
 
+  async submitWithdrawRequest(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { merchant_id, bank_name, bank_account, amount } = req.body;
+      // Lấy merchantId từ request hoặc từ user token
+      const targetMerchantId = merchant_id || req.user?.merchantId;
+      if (!targetMerchantId) {
+        res.status(400).json({ success: false, error: 'Không xác định được cơ sở.' });
+        return;
+      }
+      const data = await adminService.submitWithdrawRequest(req.user?.userId, targetMerchantId, { bank_name, bank_account, amount });
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async approveWithdraw(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
       const data = await adminService.approveWithdraw(req.user?.userId, req.params.id);

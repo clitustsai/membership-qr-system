@@ -543,6 +543,43 @@ export class AdminService {
     return requests;
   }
 
+  async submitWithdrawRequest(
+    actorUserId: string | undefined,
+    merchantId: string,
+    params: { bank_name?: string; bank_account?: string; amount?: number }
+  ) {
+    const merchant = await this.db.queryOne(`SELECT id, name FROM merchants WHERE id = $1`, [merchantId]);
+    if (!merchant) throw new Error('Cơ sở không tồn tại.');
+
+    // Tính số tiền chờ rút
+    const txData = await this.db.queryOne(
+      `SELECT COALESCE(SUM(merchant_net_amount), 0) as total_net FROM payment_transactions WHERE merchant_id = $1 AND status = 'CONFIRMED'`,
+      [merchantId]
+    );
+    const settled = await this.db.queryOne(
+      `SELECT COALESCE(SUM(total_net), 0) as settled FROM settlement_batches WHERE merchant_id = $1 AND status = 'APPROVED'`,
+      [merchantId]
+    );
+    const available = Math.max(0, Number(txData?.total_net || 0) - Number(settled?.settled || 0));
+    const requestAmount = Number(params.amount || available);
+
+    await this.logAudit(actorUserId, 'SUBMIT_WITHDRAW_REQUEST', 'MERCHANT', merchantId,
+      { status: 'PENDING' },
+      { merchant_id: merchantId, amount: requestAmount, bank_name: params.bank_name, bank_account: params.bank_account }
+    );
+
+    return {
+      id: `WD-${Date.now().toString(36).toUpperCase()}`,
+      merchant_id: merchantId,
+      merchant_name: merchant.name,
+      amount: requestAmount,
+      bank_name: params.bank_name || '',
+      bank_account: params.bank_account || '',
+      status: 'PENDING',
+      message: `Yêu cầu rút ${requestAmount.toLocaleString('vi-VN')} đ đã được gửi. Admin sẽ xử lý trong 1-2 ngày làm việc.`,
+    };
+  }
+
   async approveWithdraw(actorUserId: string | undefined, requestId: string) {
     // Demo only — log audit
     await this.logAudit(actorUserId, 'APPROVE_WITHDRAW', 'WITHDRAW_REQUEST', requestId, { status: 'PENDING' }, { status: 'PAID' });

@@ -2101,9 +2101,12 @@
       if (!bank || !acc) { showToast('Vui lòng nhập tên ngân hàng và số tài khoản', 'error'); return; }
       if (!amount || amount < 100000) { showToast('Số tiền rút tối thiểu 100,000 đ', 'error'); return; }
       try {
-        await apiFetch(`/admin/withdraw-requests/${withdrawMerchantId}/approve`, { method: 'POST' });
+        const res = await apiFetch('/admin/withdraw-requests/submit', {
+          method: 'POST',
+          body: JSON.stringify({ merchant_id: withdrawMerchantId, bank_name: bank, bank_account: acc, amount })
+        });
         closeWithdrawModal();
-        showToast(`✅ Đã gửi yêu cầu rút ${amount.toLocaleString('vi-VN')} đ về ${bank} - ${acc}. Admin sẽ xử lý trong 1-2 ngày làm việc.`);
+        showToast(`✅ ${res.data?.message || 'Đã gửi yêu cầu rút tiền thành công!'}`);
         await loadPortalData();
       } catch (err) {
         showToast(err.message, 'error');
