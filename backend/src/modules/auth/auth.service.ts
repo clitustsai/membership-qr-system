@@ -408,12 +408,13 @@ export class AuthService {
     pin?: string;
   }): Promise<{ token: string; user: any; wallet: any; roles: UserRole[]; activeRole: UserRole }> {
     const cleanEmail = params.email.trim().toLowerCase();
+    let isNewUser = false;
 
     // Find or create user
     let user = await this.db.queryOne(`SELECT * FROM users WHERE email = $1`, [cleanEmail]);
 
     if (!user) {
-      // Auto-create new account
+      isNewUser = true;
       const newUserId = uuidv4();
       const fullName = params.fullName?.trim() || cleanEmail.split('@')[0];
       await this.db.execute(
@@ -425,14 +426,21 @@ export class AuthService {
         `INSERT INTO role_assignments (id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
         [uuidv4(), newUserId]
       );
+      // Tự nạp 2.000.000đ demo cho user mới
+      const walletId = uuidv4();
       await this.db.execute(
         `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status)
-         VALUES ($1, $2, 0.00, 0.00, 'ACTIVE')`,
-        [uuidv4(), newUserId]
+         VALUES ($1, $2, 2000000, 200000, 'ACTIVE')`,
+        [walletId, newUserId]
+      );
+      await this.db.execute(
+        `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description)
+         VALUES ($1, $2, 'CREDIT', 2000000, 200000, 2000000, 200000, 'TOPUP', 'Nạp tiền chào mừng hội viên mới - Demo')`,
+        [uuidv4(), walletId]
       );
       user = await this.db.queryOne(`SELECT * FROM users WHERE id = $1`, [newUserId]);
     } else {
-      // Update info if provided
+      // Update info nếu được cung cấp
       if (params.fullName && !user.full_name) {
         await this.db.execute(`UPDATE users SET full_name = $1 WHERE id = $2`, [params.fullName.trim(), user.id]);
       }
@@ -441,6 +449,21 @@ export class AuthService {
       }
       if (params.pin && !user.pin_hash) {
         await this.db.execute(`UPDATE users SET pin_hash = $1 WHERE id = $2`, [params.pin.trim(), user.id]);
+      }
+      // Đảm bảo user có ví
+      const existingWallet = await this.db.queryOne(`SELECT id FROM member_wallets WHERE user_id = $1`, [user.id]);
+      if (!existingWallet) {
+        const walletId = uuidv4();
+        await this.db.execute(
+          `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status)
+           VALUES ($1, $2, 2000000, 200000, 'ACTIVE')`,
+          [walletId, user.id]
+        );
+        await this.db.execute(
+          `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description)
+           VALUES ($1, $2, 'CREDIT', 2000000, 200000, 2000000, 200000, 'TOPUP', 'Nạp tiền chào mừng - Demo')`,
+          [uuidv4(), walletId]
+        );
       }
     }
 
@@ -486,52 +509,67 @@ export class AuthService {
     user: any;
     roles: UserRole[];
     activeRole: UserRole;
+    merchantId?: string | null;
+    branchId?: string | null;
+    merchantName?: string | null;
   }> {
     const cleanEmail = params.email.trim().toLowerCase();
     const cred = (params.otpOrPassword || '').trim();
 
     const user = await this.db.queryOne(`SELECT * FROM users WHERE email = $1`, [cleanEmail]);
     if (!user) {
-      throw new Error('Tài khoản Quản trị không tồn tại. Web Admin chỉ dành cho nhân sự được phân quyền trước.');
+      throw new Error('Tài khoản không tồn tại trong hệ thống.');
     }
 
-    // Check if user has ADMIN role
-    const adminAssignment = await this.db.queryOne(
-      `SELECT * FROM role_assignments WHERE user_id = $1 AND role = 'ADMIN'`,
+    // Lấy tất cả role assignments
+    const allAssignments = await this.db.query(
+      `SELECT ra.role, ra.merchant_id, ra.branch_id, m.name as merchant_name, b.name as branch_name
+       FROM role_assignments ra
+       LEFT JOIN merchants m ON ra.merchant_id = m.id
+       LEFT JOIN branches b ON ra.branch_id = b.id
+       WHERE ra.user_id = $1`,
       [user.id]
     );
+    const roles = allAssignments.map(a => a.role as UserRole);
 
-    if (!adminAssignment) {
-      throw new Error('Từ chối truy cập: Tài khoản của bạn không được phân quyền Quản trị (Admin). Web Admin không cho phép đăng ký tự do.');
+    // Cho phép: ADMIN, MERCHANT_OWNER, CASHIER
+    const allowedRoles = ['ADMIN', 'MERCHANT_OWNER', 'CASHIER'];
+    const hasAllowedRole = roles.some(r => allowedRoles.includes(r));
+    if (!hasAllowedRole) {
+      throw new Error('Tài khoản này không có quyền truy cập Portal. Chỉ dành cho Admin, Chủ cơ sở và Thu ngân.');
     }
 
-    // Verify OTP or standard password
-    if (cred && cred !== 'admin123' && cred !== '123456') {
+    // Xác thực password đơn giản cho demo
+    if (cred && cred !== 'admin123' && cred !== '123456' && cred !== 'owner123' && cred !== 'cashier123') {
+      // Thử kiểm tra OTP nếu có
       const otpRecord = await this.db.queryOne(
-        `SELECT * FROM otp_codes 
-         WHERE email = $1 AND expires_at > datetime('now')
-         ORDER BY created_at DESC LIMIT 1`,
+        `SELECT * FROM otp_codes WHERE email = $1 AND expires_at > datetime('now') ORDER BY created_at DESC LIMIT 1`,
         [cleanEmail]
       );
-      if (!otpRecord || (otpRecord.otp !== cred)) {
-        throw new Error('Mật khẩu hoặc mã OTP xác thực không chính xác.');
+      if (!otpRecord || otpRecord.otp !== cred) {
+        throw new Error('Mật khẩu không chính xác. Dùng: admin123 / owner123 / cashier123');
       }
       if (otpRecord) {
         await this.db.execute(`DELETE FROM otp_codes WHERE id = $1`, [otpRecord.id]);
       }
     }
 
-    const allAssignments = await this.db.query(`SELECT role FROM role_assignments WHERE user_id = $1`, [user.id]);
-    const roles = allAssignments.map(a => a.role as UserRole);
+    // Xác định active role ưu tiên: ADMIN > MERCHANT_OWNER > CASHIER
+    let activeRole: UserRole = 'MEMBER';
+    if (roles.includes('ADMIN')) activeRole = 'ADMIN';
+    else if (roles.includes('MERCHANT_OWNER')) activeRole = 'MERCHANT_OWNER';
+    else if (roles.includes('CASHIER')) activeRole = 'CASHIER';
+
+    const primaryAssignment = allAssignments.find(a => a.role === activeRole) || allAssignments[0];
 
     const payload: AuthTokenPayload = {
       userId: user.id,
       email: user.email,
       phone: user.phone,
       roles,
-      activeRole: 'ADMIN',
-      merchantId: null,
-      branchId: null,
+      activeRole,
+      merchantId: primaryAssignment?.merchant_id || null,
+      branchId: primaryAssignment?.branch_id || null,
     };
 
     const token = jwt.sign(payload, env.JWT_SECRET, { expiresIn: '7d' });
@@ -540,7 +578,10 @@ export class AuthService {
       token,
       user,
       roles,
-      activeRole: 'ADMIN',
+      activeRole,
+      merchantId: primaryAssignment?.merchant_id || null,
+      branchId: primaryAssignment?.branch_id || null,
+      merchantName: primaryAssignment?.merchant_name || null,
     };
   }
 }

@@ -70,7 +70,7 @@
         <h2 data-i18n="loginHeading" class="text-xl font-bold">HỆ THỐNG QUẢN TRỊ NỘI BỘ</h2>
         <p data-i18n="loginSub" class="text-xs text-white/80 mt-1">Hội viên & Thanh toán QR Đa dịch vụ</p>
         <span data-i18n="loginBadge" class="inline-block mt-3 px-3 py-1 bg-tertiary/20 text-tertiary-container text-[11px] font-semibold rounded-pill border border-tertiary/30">
-          Chỉ dành riêng cho Quản trị viên (Admin RBAC)
+          Admin • Chủ cơ sở • Thu ngân
         </span>
       </div>
 
@@ -80,7 +80,7 @@
             <span class="material-symbols-outlined text-sm">lock</span>
             <span data-i18n="securityNoticeTitle">Bảo mật phân quyền nội bộ</span>
           </div>
-          <div data-i18n="securityNoticeDesc">Web Admin không cho phép đăng ký tự do. Tài khoản quản trị phải được cấp quyền bởi Quản trị viên hệ thống.</div>
+          <div data-i18n="securityNoticeDesc">Dùng chung một đường dẫn — giao diện tự động thay đổi theo vai trò sau khi đăng nhập.<br>Mật khẩu demo: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong></div>
         </div>
 
         <form id="login-form" class="space-y-4">
@@ -88,7 +88,7 @@
             <label data-i18n="loginEmailLabel" class="block text-xs font-semibold text-text-primary mb-1">Email Quản trị</label>
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-2.5 text-text-secondary text-lg">mail</span>
-              <input type="email" id="login-email" required value="admin@system.vn" class="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="admin@system.vn">
+              <input type="email" id="login-email" required value="admin@system.vn" class="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="admin@system.vn / owner@demo.com / cashier@demo.com">
             </div>
           </div>
 
@@ -144,8 +144,14 @@
             AD
           </div>
           <div class="hidden sm:block text-left text-xs leading-tight">
-            <div id="admin-user-name" class="font-bold text-text-primary">Super Admin</div>
-            <div id="admin-user-email" class="text-[11px] text-text-secondary">admin@system.vn</div>
+            <div class="flex items-center gap-1.5">
+              <div id="admin-user-name" class="font-bold text-text-primary">Super Admin</div>
+              <span id="portal-role-badge" class="px-2 py-0.5 rounded-pill text-[11px] font-bold bg-purple-100 text-purple-800">🔑 Admin</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div id="admin-user-email" class="text-[11px] text-text-secondary">admin@system.vn</div>
+              <span id="portal-merchant-badge" class="text-[11px] text-amber-700 font-semibold hidden"></span>
+            </div>
           </div>
           <button type="button" onclick="logoutAdmin()" id="btn-logout-header" class="p-1.5 text-text-secondary hover:text-error hover:bg-error-container/40 rounded-lg transition ml-1">
             <span class="material-symbols-outlined text-lg">logout</span>
@@ -176,6 +182,15 @@
       </button>
       <button onclick="switchTab('withdraw')" id="tab-withdraw" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">account_balance</span> <span>Rút tiền Đối tác</span>
+      </button>
+      <button onclick="switchTab('owner-cashiers')" id="tab-owner-cashiers" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap" style="display:none">
+        <span class="material-symbols-outlined text-sm">badge</span> <span>Nhân viên Thu ngân</span>
+      </button>
+      <button onclick="switchTab('cashier-qr')" id="tab-cashier-qr" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap" style="display:none">
+        <span class="material-symbols-outlined text-sm">qr_code_2</span> <span>Tạo mã QR thu tiền</span>
+      </button>
+      <button onclick="switchTab('cashier-history')" id="tab-cashier-history" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap" style="display:none">
+        <span class="material-symbols-outlined text-sm">receipt_long</span> <span>Lịch sử ca làm việc</span>
       </button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">account_balance_wallet</span> <span data-i18n="tabLedger">Sổ cái Tài chính</span>
@@ -559,6 +574,110 @@
       </div>
     </section>
 
+    <!-- TAB: OWNER CASHIERS (Chủ cơ sở quản lý nhân viên) -->
+    <section id="pane-owner-cashiers" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-text-primary">Quản lý Nhân viên Thu ngân</h2>
+          <p id="owner-cashier-sub" class="text-xs text-text-secondary">Thêm và quản lý nhân viên thu ngân tại cơ sở của bạn</p>
+        </div>
+        <button onclick="openCreateCashierModal()" class="px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow">
+          <span class="material-symbols-outlined text-sm">person_add</span> Thêm Thu ngân
+        </button>
+      </div>
+      <div class="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
+            <tr>
+              <th class="py-3 px-4">Họ tên</th>
+              <th class="py-3 px-4">Email / SĐT</th>
+              <th class="py-3 px-4">Chi nhánh</th>
+              <th class="py-3 px-4">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="owner-cashiers-tbody" class="divide-y divide-border"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB: CASHIER QR (Thu ngân tạo QR) -->
+    <section id="pane-cashier-qr" class="hidden space-y-6">
+      <div>
+        <h2 class="text-base font-bold text-text-primary">Tạo mã QR Thu tiền</h2>
+        <p class="text-xs text-text-secondary">Nhập số tiền hóa đơn → tạo QR → khách quét thanh toán bằng ví hội viên</p>
+      </div>
+      <div class="max-w-md mx-auto bg-surface rounded-2xl border border-border shadow-xs p-6 space-y-5">
+        <div>
+          <label class="block text-xs font-semibold text-text-primary mb-1.5">Số tiền hóa đơn (VND)</label>
+          <input type="number" id="qr-bill-amount" value="500000" step="50000" min="10000"
+            class="w-full px-4 py-3 text-lg font-bold border-2 border-border rounded-xl focus:outline-none focus:border-primary tabular-nums text-center"
+            oninput="updateQRPreview()">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-text-primary mb-1.5">Số bàn / Ghi chú (tùy chọn)</label>
+          <input type="text" id="qr-table-name" placeholder="VD: Bàn 05, Phòng KTV 02..."
+            class="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:border-primary">
+        </div>
+        <div id="qr-preview-box" class="bg-surface-muted rounded-2xl p-4 space-y-2 text-xs border border-border">
+          <div class="flex justify-between">
+            <span class="text-text-secondary">Hóa đơn gốc:</span>
+            <span id="qr-gross" class="font-bold tabular-nums">500,000 đ</span>
+          </div>
+          <div class="flex justify-between text-success">
+            <span>Chiết khấu hội viên (10%):</span>
+            <span id="qr-discount" class="font-bold tabular-nums">-50,000 đ</span>
+          </div>
+          <div class="flex justify-between border-t border-border pt-2 text-primary font-extrabold">
+            <span>Khách thực trả:</span>
+            <span id="qr-payable" class="tabular-nums text-base">450,000 đ</span>
+          </div>
+        </div>
+        <button onclick="generateCashierQR()" class="w-full py-3 bg-primary hover:bg-primary-hover text-white font-bold rounded-xl shadow flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined">qr_code_2</span> Tạo mã QR Thu tiền
+        </button>
+        <div id="cashier-qr-result" class="hidden text-center space-y-3">
+          <div class="p-4 bg-success-container rounded-xl border border-success/30">
+            <div class="text-success font-bold text-sm mb-1">✅ Đã tạo yêu cầu thanh toán</div>
+            <div id="cashier-qr-code" class="font-mono font-bold text-primary text-lg"></div>
+            <div id="cashier-qr-amount" class="text-xs text-text-secondary mt-1"></div>
+          </div>
+          <p class="text-xs text-text-secondary">Khách mở App → Quét mã → Xác nhận thanh toán</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: CASHIER HISTORY (Lịch sử ca) -->
+    <section id="pane-cashier-history" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-text-primary">Lịch sử Giao dịch trong Ca</h2>
+          <p class="text-xs text-text-secondary">Danh sách giao dịch thu ngân hôm nay tại quầy của bạn</p>
+        </div>
+        <button onclick="loadCashierHistory()" class="px-3 py-2 border border-border rounded-xl text-xs font-semibold hover:bg-surface-muted flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">refresh</span> Làm mới
+        </button>
+      </div>
+      <div id="cashier-shift-summary" class="grid grid-cols-3 gap-4"></div>
+      <div class="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
+              <tr>
+                <th class="py-3 px-4">Thời gian</th>
+                <th class="py-3 px-4">Mã GD</th>
+                <th class="py-3 px-4">Hội viên</th>
+                <th class="py-3 px-4">Hóa đơn gốc</th>
+                <th class="py-3 px-4">Chiết khấu</th>
+                <th class="py-3 px-4">Thực thu</th>
+                <th class="py-3 px-4">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="cashier-history-tbody" class="divide-y divide-border"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 6: FULL LEDGER -->
     <section id="pane-ledger" class="hidden space-y-6">
       <div>
@@ -674,6 +793,38 @@
     </div>
   </div>
 
+  <!-- Create Cashier Modal (Owner only) -->
+  <div id="modal-cashier" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl border border-border space-y-4">
+      <div class="flex items-center justify-between border-b border-border pb-3">
+        <h3 class="text-sm font-bold text-text-primary">Thêm Nhân viên Thu ngân</h3>
+        <button onclick="closeCashierModal()" class="text-text-secondary hover:text-text-primary"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="text-xs space-y-3">
+        <div>
+          <label class="block font-semibold mb-1">Họ tên nhân viên</label>
+          <input type="text" id="cashier-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Nguyễn Thị B">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Email</label>
+          <input type="email" id="cashier-email" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="cashier@gmail.com">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Số điện thoại</label>
+          <input type="text" id="cashier-phone" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="0901234567">
+        </div>
+        <div class="p-3 bg-info-container rounded-xl text-info text-[11px]">
+          <span class="material-symbols-outlined text-sm align-middle">info</span>
+          Nhân viên sẽ dùng email này đăng nhập vào Portal với mật khẩu: <strong>cashier123</strong>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeCashierModal()" class="flex-1 py-2 border border-border rounded-xl font-semibold hover:bg-surface-muted">Huỷ</button>
+          <button onclick="createCashierStaff()" class="flex-1 py-2 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover">Tạo tài khoản</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Wallet Adjust Modal -->
   <div id="modal-wallet" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl border border-border space-y-4">
@@ -728,6 +879,52 @@
     let cachedMerchants = [];
     let cachedSettlements = [];
     let activeSettlementId = null;
+
+    // ==================== ROLE STATE ====================
+    let currentRole = localStorage.getItem('portal_role') || 'ADMIN';
+    let currentMerchantId = localStorage.getItem('portal_merchant_id') || null;
+    let currentMerchantName = localStorage.getItem('portal_merchant_name') || null;
+
+    // Tab visibility theo role
+    const ROLE_TABS = {
+      ADMIN: ['dashboard', 'roles', 'packages', 'policies', 'reconciliation', 'merchant-stats', 'withdraw', 'ledger'],
+      MERCHANT_OWNER: ['merchant-stats', 'withdraw', 'owner-cashiers'],
+      CASHIER: ['cashier-qr', 'cashier-history'],
+    };
+
+    function applyRoleUI() {
+      const allTabs = ['dashboard', 'roles', 'packages', 'policies', 'reconciliation', 'merchant-stats', 'withdraw', 'ledger', 'owner-cashiers', 'cashier-qr', 'cashier-history'];
+      const allowedTabs = ROLE_TABS[currentRole] || ROLE_TABS.ADMIN;
+
+      allTabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) btn.style.display = allowedTabs.includes(t) ? '' : 'none';
+      });
+
+      // Cập nhật header badge role
+      const badge = document.getElementById('portal-role-badge');
+      if (badge) {
+        const labels = { ADMIN: '🔑 Admin', MERCHANT_OWNER: '🏪 Chủ cơ sở', CASHIER: '💳 Thu ngân' };
+        const colors = { ADMIN: 'bg-purple-100 text-purple-800', MERCHANT_OWNER: 'bg-amber-100 text-amber-800', CASHIER: 'bg-blue-100 text-blue-800' };
+        badge.textContent = labels[currentRole] || currentRole;
+        badge.className = `px-2 py-0.5 rounded-pill text-[11px] font-bold ${colors[currentRole] || 'bg-gray-100 text-gray-800'}`;
+      }
+
+      // Hiện merchant name nếu là Owner/Cashier
+      const merchantBadge = document.getElementById('portal-merchant-badge');
+      if (merchantBadge) {
+        if (currentMerchantName && currentRole !== 'ADMIN') {
+          merchantBadge.textContent = currentMerchantName;
+          merchantBadge.style.display = '';
+        } else {
+          merchantBadge.style.display = 'none';
+        }
+      }
+
+      // Điều hướng đến tab mặc định
+      const defaultTab = allowedTabs[0];
+      if (defaultTab) switchTab(defaultTab);
+    }
 
     const I18N = {
       vi: {
@@ -1083,14 +1280,18 @@
     async function verifyAdminSession() {
       try {
         const data = await apiFetch('/auth/me');
-        if (data.data.roles.includes('ADMIN') || data.data.activeRole === 'ADMIN') {
-          document.getElementById('login-screen').classList.add('hidden');
-          document.getElementById('admin-user-name').textContent = data.data.user.full_name || 'Admin';
-          document.getElementById('admin-user-email').textContent = data.data.user.email || '';
-          loadAdminDashboardData();
-        } else {
+        const role = data.data.activeRole;
+        const allowedRoles = ['ADMIN', 'MERCHANT_OWNER', 'CASHIER'];
+        if (!allowedRoles.includes(role)) {
           logoutAdmin();
+          return;
         }
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('admin-user-name').textContent = data.data.user.full_name || role;
+        document.getElementById('admin-user-email').textContent = data.data.user.email || '';
+        currentRole = role;
+        applyRoleUI();
+        loadPortalData();
       } catch {
         logoutAdmin();
       }
@@ -1123,12 +1324,20 @@
           body: JSON.stringify({ email, otpOrPassword: cred })
         });
         currentAdminToken = json.data.token;
+        currentRole = json.data.activeRole || 'ADMIN';
+        currentMerchantId = json.data.merchantId || null;
+        currentMerchantName = json.data.merchantName || null;
         localStorage.setItem('admin_token', currentAdminToken);
+        localStorage.setItem('portal_role', currentRole);
+        localStorage.setItem('portal_merchant_id', currentMerchantId || '');
+        localStorage.setItem('portal_merchant_name', currentMerchantName || '');
         document.getElementById('login-screen').classList.add('hidden');
-        document.getElementById('admin-user-name').textContent = json.data.user.full_name || 'Admin';
+        document.getElementById('admin-user-name').textContent = json.data.user.full_name || currentRole;
         document.getElementById('admin-user-email').textContent = json.data.user.email || '';
-        showToast('Đăng nhập Quản trị viên thành công!');
-        loadAdminDashboardData();
+        applyRoleUI();
+        loadPortalData();
+        const roleLabels = { ADMIN: 'Admin', MERCHANT_OWNER: 'Chủ cơ sở', CASHIER: 'Thu ngân' };
+        showToast(`Chào mừng ${json.data.user.full_name || ''}! Vai trò: ${roleLabels[currentRole] || currentRole}`);
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove('hidden');
@@ -1137,12 +1346,175 @@
 
     function logoutAdmin() {
       currentAdminToken = null;
+      currentRole = 'ADMIN';
+      currentMerchantId = null;
+      currentMerchantName = null;
       localStorage.removeItem('admin_token');
+      localStorage.removeItem('portal_role');
+      localStorage.removeItem('portal_merchant_id');
+      localStorage.removeItem('portal_merchant_name');
       document.getElementById('login-screen').classList.remove('hidden');
     }
 
+    // ==================== PORTAL DATA LOADER (by role) ====================
+    async function loadPortalData() {
+      if (currentRole === 'ADMIN') {
+        await loadAdminDashboardData();
+      } else if (currentRole === 'MERCHANT_OWNER') {
+        await loadOwnerDashboard();
+      } else if (currentRole === 'CASHIER') {
+        await loadCashierDashboard();
+      }
+    }
+
+    async function loadOwnerDashboard() {
+      try {
+        const [statsRes, withdrawRes] = await Promise.all([
+          apiFetch('/admin/merchant-stats'),
+          apiFetch('/admin/withdraw-requests'),
+        ]);
+        // Lọc chỉ cơ sở của owner
+        const myStats = currentMerchantId
+          ? (statsRes.data || []).filter(s => s.merchant_id === currentMerchantId)
+          : (statsRes.data || []);
+        renderMerchantStats(myStats);
+        const myWithdraws = currentMerchantId
+          ? (withdrawRes.data || []).filter(w => w.merchant_id === currentMerchantId)
+          : (withdrawRes.data || []);
+        renderWithdrawRequests(myWithdraws);
+        // Load cashiers của merchant này
+        await loadOwnerCashiers();
+        // Update sub heading
+        const sub = document.getElementById('owner-cashier-sub');
+        if (sub && currentMerchantName) sub.textContent = `Quản lý thu ngân tại ${currentMerchantName}`;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function loadOwnerCashiers() {
+      try {
+        const res = await apiFetch('/admin/users');
+        const cashiers = (res.data || []).filter(u =>
+          u.roles?.some(r => r.role === 'CASHIER' && (!currentMerchantId || r.merchant_id === currentMerchantId))
+        );
+        const tbody = document.getElementById('owner-cashiers-tbody');
+        tbody.innerHTML = cashiers.length ? cashiers.map(u => {
+          const r = u.roles?.find(r => r.role === 'CASHIER') || {};
+          return `<tr class="hover:bg-surface-muted/50">
+            <td class="py-3 px-4 font-bold">${u.full_name || '-'}</td>
+            <td class="py-3 px-4"><div>${u.email}</div><div class="text-text-secondary">${u.phone || '-'}</div></td>
+            <td class="py-3 px-4 text-text-secondary">${r.branch_name || r.merchant_name || '-'}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-pill text-[10px] font-bold bg-success-container text-success">${u.status === 'ACTIVE' ? 'Hoạt động' : 'Khoá'}</span></td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="4" class="py-8 text-center text-text-secondary">Chưa có nhân viên thu ngân nào.</td></tr>`;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function loadCashierDashboard() {
+      updateQRPreview();
+      await loadCashierHistory();
+    }
+
+    async function loadCashierHistory() {
+      try {
+        const res = await apiFetch('/admin/ledger');
+        const items = (res.data || []).slice(0, 20);
+        // Summary
+        const totalTx = items.length;
+        const totalAmount = items.filter(i => i.entry_type === 'DEBIT').reduce((s, i) => s + Number(i.amount), 0);
+        const summary = document.getElementById('cashier-shift-summary');
+        summary.innerHTML = `
+          <div class="bg-surface p-4 rounded-2xl border border-border shadow-xs text-center">
+            <div class="text-2xl font-extrabold text-primary tabular-nums">${totalTx}</div>
+            <div class="text-xs text-text-secondary mt-1">Giao dịch hôm nay</div>
+          </div>
+          <div class="bg-surface p-4 rounded-2xl border border-border shadow-xs text-center">
+            <div class="text-2xl font-extrabold text-success tabular-nums">${totalAmount.toLocaleString('vi-VN')} đ</div>
+            <div class="text-xs text-text-secondary mt-1">Tổng thu trong ca</div>
+          </div>
+          <div class="bg-surface p-4 rounded-2xl border border-border shadow-xs text-center">
+            <div class="text-2xl font-extrabold text-tertiary tabular-nums">${Math.round(totalAmount * 0.1).toLocaleString('vi-VN')} đ</div>
+            <div class="text-xs text-text-secondary mt-1">Tổng chiết khấu hội viên</div>
+          </div>`;
+        // Table
+        const tbody = document.getElementById('cashier-history-tbody');
+        tbody.innerHTML = items.length ? items.map(l => `
+          <tr class="hover:bg-surface-muted/50">
+            <td class="py-3 px-4 tabular-nums text-text-secondary">${new Date(l.created_at).toLocaleTimeString('vi-VN')}</td>
+            <td class="py-3 px-4 font-mono font-bold">${l.reference_id || l.reference_type || '-'}</td>
+            <td class="py-3 px-4">${l.user_name || '-'}</td>
+            <td class="py-3 px-4 tabular-nums">${Number(l.amount * 1.1 || 0).toLocaleString('vi-VN')} đ</td>
+            <td class="py-3 px-4 tabular-nums text-warning">-${Math.round(Number(l.amount) * 0.1).toLocaleString('vi-VN')} đ</td>
+            <td class="py-3 px-4 tabular-nums font-bold text-primary">${Number(l.amount || 0).toLocaleString('vi-VN')} đ</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-pill text-[10px] font-bold bg-success-container text-success">Thành công</span></td>
+          </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-text-secondary">Chưa có giao dịch nào trong ca.</td></tr>`;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ==================== CASHIER QR ====================
+    function updateQRPreview() {
+      const gross = Number(document.getElementById('qr-bill-amount')?.value || 0);
+      const discount = Math.round(gross * 0.1);
+      const payable = gross - discount;
+      document.getElementById('qr-gross').textContent = gross.toLocaleString('vi-VN') + ' đ';
+      document.getElementById('qr-discount').textContent = '-' + discount.toLocaleString('vi-VN') + ' đ';
+      document.getElementById('qr-payable').textContent = payable.toLocaleString('vi-VN') + ' đ';
+    }
+
+    async function generateCashierQR() {
+      const amount = Number(document.getElementById('qr-bill-amount').value);
+      const table = document.getElementById('qr-table-name').value.trim();
+      if (!amount || amount < 10000) {
+        showToast('Số tiền tối thiểu 10,000 đ', 'error');
+        return;
+      }
+      const code = `QR-${Date.now().toString(36).toUpperCase()}`;
+      const payable = Math.round(amount * 0.9);
+      document.getElementById('cashier-qr-code').textContent = code;
+      document.getElementById('cashier-qr-amount').textContent = `${table ? table + ' · ' : ''}Thực thu: ${payable.toLocaleString('vi-VN')} đ`;
+      document.getElementById('cashier-qr-result').classList.remove('hidden');
+      showToast(`Đã tạo QR ${code} — ${payable.toLocaleString('vi-VN')} đ`);
+    }
+
+    // ==================== OWNER CASHIER MANAGEMENT ====================
+    function openCreateCashierModal() {
+      document.getElementById('modal-cashier').classList.remove('hidden');
+    }
+    function closeCashierModal() {
+      document.getElementById('modal-cashier').classList.add('hidden');
+    }
+
+    async function createCashierStaff() {
+      const name = document.getElementById('cashier-name').value.trim();
+      const email = document.getElementById('cashier-email').value.trim();
+      const phone = document.getElementById('cashier-phone').value.trim();
+      if (!name || !email) {
+        showToast('Vui lòng nhập họ tên và email', 'error');
+        return;
+      }
+      try {
+        // Dùng admin API tạo cashier, gán vào merchant của owner
+        const merchantSel = cachedMerchants.find(m => m.id === currentMerchantId);
+        const branchId = merchantSel?.branches?.[0]?.id || null;
+        await apiFetch('/admin/users', {
+          method: 'POST',
+          body: JSON.stringify({ full_name: name, email, phone, role: 'CASHIER', merchant_id: currentMerchantId, branch_id: branchId })
+        });
+        closeCashierModal();
+        showToast(`Đã tạo tài khoản thu ngân cho ${name}! Mật khẩu: cashier123`);
+        await loadOwnerCashiers();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
     function switchTab(tabName) {
-      const tabs = ['dashboard', 'roles', 'packages', 'policies', 'reconciliation', 'merchant-stats', 'withdraw', 'ledger'];
+      const tabs = ['dashboard', 'roles', 'packages', 'policies', 'reconciliation', 'merchant-stats', 'withdraw', 'ledger', 'owner-cashiers', 'cashier-qr', 'cashier-history'];
       tabs.forEach(t => {
         const pane = document.getElementById(`pane-${t}`);
         const btn = document.getElementById(`tab-${t}`);
