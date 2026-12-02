@@ -33,3 +33,5 @@ services:
         sync: false
       - key: SEPAY_ACCOUNT_NAME
         sync: false
+      - key: RENDER_EXTERNAL_URL
+        value: https://membership-qr-system.onrender.com

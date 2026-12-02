@@ -27,6 +27,20 @@ async function bootstrap() {
     console.log(`[Server] Environment: ${env.NODE_ENV}`);
     console.log(`[Server] Health check: http://localhost:${env.PORT}/health`);
     console.log(`[Server] SePay Webhook: http://localhost:${env.PORT}/api/webhooks/sepay`);
+
+    // Keep Render free tier alive — self-ping every 14 minutes
+    if (env.NODE_ENV === 'production') {
+      const selfUrl = process.env.RENDER_EXTERNAL_URL || `http://localhost:${env.PORT}`;
+      setInterval(async () => {
+        try {
+          await fetch(`${selfUrl}/health`);
+          console.log('[KeepAlive] Self-ping OK');
+        } catch {
+          // Ignore ping errors
+        }
+      }, 14 * 60 * 1000);
+      console.log('[KeepAlive] Auto-ping every 14 minutes to prevent sleep');
+    }
   });
 
   // Graceful shutdown
