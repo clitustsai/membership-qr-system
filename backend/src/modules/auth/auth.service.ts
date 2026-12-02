@@ -426,17 +426,11 @@ export class AuthService {
         `INSERT INTO role_assignments (id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
         [uuidv4(), newUserId]
       );
-      // Tự nạp 2.000.000đ demo cho user mới
-      const walletId = uuidv4();
+      // Bắt đầu từ 0đ như thực tế
       await this.db.execute(
         `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status)
-         VALUES ($1, $2, 2000000, 200000, 'ACTIVE')`,
-        [walletId, newUserId]
-      );
-      await this.db.execute(
-        `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description)
-         VALUES ($1, $2, 'CREDIT', 2000000, 200000, 2000000, 200000, 'TOPUP', 'Nạp tiền chào mừng hội viên mới - Demo')`,
-        [uuidv4(), walletId]
+         VALUES ($1, $2, 0, 0, 'ACTIVE')`,
+        [uuidv4(), newUserId]
       );
       user = await this.db.queryOne(`SELECT * FROM users WHERE id = $1`, [newUserId]);
     } else {

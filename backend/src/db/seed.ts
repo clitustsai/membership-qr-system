@@ -89,52 +89,12 @@ async function ensureOperationalSeeds(db: DBClient): Promise<void> {
   if (!kimchiWallet) {
     const wid = uuidv4();
     await db.execute(
-      `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status) VALUES ($1, $2, 5000000, 500000, 'ACTIVE')`,
+      `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status) VALUES ($1, $2, 0, 0, 'ACTIVE')`,
       [wid, kimchiUser.id]
     );
-    await db.execute(
-      `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description) VALUES ($1, $2, 'CREDIT', 5000000, 500000, 5000000, 500000, 'TOPUP', 'Nạp tiền demo')`,
-      [uuidv4(), wid]
-    );
   }
 
-  // 5. Ensure initial settlement batches exist in DB for Admin Reconciliation
-  const existingSettlements = await db.queryOne(`SELECT id FROM settlement_batches LIMIT 1`);
-  if (!existingSettlements) {
-    const allMerchants = await db.query(`SELECT id, name FROM merchants LIMIT 3`);
-    const now = new Date();
-    const start = new Date(now.getTime() - 7 * 86400000).toISOString();
-    const end = now.toISOString();
-
-    const batchSamples = [
-      { code: 'SETTLE-2026-W48-01', idx: 0, txCount: 48, gross: 36800000, net: 34960000, status: 'SUBMITTED', note: 'Chờ Checker kiểm tra sao kê chuyển khoản' },
-      { code: 'SETTLE-2026-W48-02', idx: 1, txCount: 32, gross: 42100000, net: 39995000, status: 'DRAFT', note: 'Đang tổng hợp giao dịch cuối tuần' },
-      { code: 'SETTLE-2026-W47-03', idx: 2, txCount: 18, gross: 15400000, net: 14630000, status: 'APPROVED', note: 'Đã đối soát khớp 100% và giải ngân' },
-    ];
-
-    for (const s of batchSamples) {
-      const m = allMerchants[s.idx] || allMerchants[0];
-      if (!m) continue;
-      const batchId = uuidv4();
-      await db.execute(
-        `INSERT INTO settlement_batches (id, batch_code, merchant_id, period_start, period_end, total_transactions, total_gross, total_net, status, audit_note, reviewed_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-        [
-          batchId,
-          s.code,
-          m.id,
-          start,
-          end,
-          s.txCount,
-          s.gross,
-          s.net,
-          s.status,
-          s.note,
-          s.status === 'APPROVED' ? now.toISOString() : null,
-        ]
-      );
-    }
-  }
+  // 5. Settlement batches: không seed demo, dùng dữ liệu thực tế
 }
 
 export async function seedDatabase(db: DBClient): Promise<void> {
@@ -244,7 +204,7 @@ export async function seedDatabase(db: DBClient): Promise<void> {
     [uuidv4(), uuidv4(), uuidv4()]
   );
 
-  // 5. Demo Users & Wallets
+  // 5. Demo Users & Wallets (không có số dư demo — bắt đầu từ 0đ như thực tế)
   // Member demo 1
   const memberUserId = uuidv4();
   await db.execute(
@@ -256,19 +216,12 @@ export async function seedDatabase(db: DBClient): Promise<void> {
     `INSERT INTO role_assignments (id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
     [uuidv4(), memberUserId]
   );
-  const memberWalletId = uuidv4();
   await db.execute(
-    `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status) VALUES
-     ($1, $2, 5000000, 500000, 'ACTIVE')`,
-    [memberWalletId, memberUserId]
-  );
-  await db.execute(
-    `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description) VALUES
-     ($1, $2, 'CREDIT', 5000000, 500000, 5000000, 500000, 'TOPUP', 'Nạp Gói VIP Kim Cương - Demo')`,
-    [uuidv4(), memberWalletId]
+    `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status) VALUES ($1, $2, 0, 0, 'ACTIVE')`,
+    [uuidv4(), memberUserId]
   );
 
-  // Member demo 2 - kimchi (demo khách hàng thực)
+  // Member demo 2 - kimchi
   const kimchiId = uuidv4();
   await db.execute(
     `INSERT INTO users (id, phone, email, full_name, preferred_locale, status) VALUES
@@ -279,16 +232,9 @@ export async function seedDatabase(db: DBClient): Promise<void> {
     `INSERT INTO role_assignments (id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
     [uuidv4(), kimchiId]
   );
-  const kimchiWalletId = uuidv4();
   await db.execute(
-    `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status) VALUES
-     ($1, $2, 5000000, 500000, 'ACTIVE')`,
-    [kimchiWalletId, kimchiId]
-  );
-  await db.execute(
-    `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description) VALUES
-     ($1, $2, 'CREDIT', 5000000, 500000, 5000000, 500000, 'TOPUP', 'Nạp tiền demo - Gói VIP Kim Cương')`,
-    [uuidv4(), kimchiWalletId]
+    `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status) VALUES ($1, $2, 0, 0, 'ACTIVE')`,
+    [uuidv4(), kimchiId]
   );
 
   // Cashier

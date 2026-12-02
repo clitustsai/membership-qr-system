@@ -510,9 +510,9 @@ export class AdminService {
     const pendingPayout = Math.max(0, Number(pendingPayData?.pending || 0) - totalPaid);
 
     // Lãi ròng = Hoa hồng - Tiền thưởng - Đã rút lãi
-    const netProfit = totalCommission - totalBonus - adminWithdrawn;
-    // Quỹ tiền mặt = Tổng nạp - Đã trả ĐT - Đã rút lãi
-    const cashFund = totalCash - totalPaid - adminWithdrawn;
+    const netProfit = Math.max(0, totalCommission - totalBonus - adminWithdrawn);
+    // Quỹ tiền mặt = Tổng tiền khách đã nạp vào ví (số tiền thực tế nền tảng đang giữ)
+    const cashFund = totalCash;
     const isLowFund = cashFund < pendingPayout && pendingPayout > 0;
 
     return {
