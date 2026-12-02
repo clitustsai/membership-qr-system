@@ -200,9 +200,11 @@ export class AdminController {
     } catch (err) { next(err); }
   }
 
-  async getWithdrawRequests(req: Request, res: Response, next: NextFunction): Promise<void> {
+  async getWithdrawRequests(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try {
-      const data = await adminService.getWithdrawRequests();
+      // Owner chỉ thấy withdraw của merchant mình
+      const merchantId = req.user?.activeRole === 'MERCHANT_OWNER' ? req.user?.merchantId || undefined : undefined;
+      const data = await adminService.getWithdrawRequests(merchantId);
       res.json({ success: true, data });
     } catch (err) { next(err); }
   }

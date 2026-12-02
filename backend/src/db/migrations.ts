@@ -259,6 +259,20 @@ export async function runMigrations(db: DBClient): Promise<void> {
     `ALTER TABLE settlement_batches ADD COLUMN audit_note TEXT`,
     `ALTER TABLE settlement_batches ADD COLUMN reviewed_by TEXT`,
     `ALTER TABLE settlement_batches ADD COLUMN reviewed_at TEXT`,
+    `CREATE TABLE IF NOT EXISTS withdraw_requests (
+      id TEXT PRIMARY KEY,
+      merchant_id TEXT NOT NULL,
+      requested_by TEXT,
+      amount REAL NOT NULL DEFAULT 0,
+      bank_name TEXT,
+      bank_account TEXT,
+      status TEXT DEFAULT 'PENDING',
+      note TEXT,
+      reviewed_by TEXT,
+      reviewed_at TEXT,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now'))
+    )`,
   ];
   for (const alterSql of alterStatements) {
     try {

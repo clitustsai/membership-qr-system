@@ -551,39 +551,80 @@ export class AdminService {
     const merchant = await this.db.queryOne(`SELECT id, name FROM merchants WHERE id = $1`, [merchantId]);
     if (!merchant) throw new Error('Cơ sở không tồn tại.');
 
-    // Tính số tiền chờ rút
-    const txData = await this.db.queryOne(
-      `SELECT COALESCE(SUM(merchant_net_amount), 0) as total_net FROM payment_transactions WHERE merchant_id = $1 AND status = 'CONFIRMED'`,
-      [merchantId]
-    );
-    const settled = await this.db.queryOne(
-      `SELECT COALESCE(SUM(total_net), 0) as settled FROM settlement_batches WHERE merchant_id = $1 AND status = 'APPROVED'`,
-      [merchantId]
-    );
-    const available = Math.max(0, Number(txData?.total_net || 0) - Number(settled?.settled || 0));
-    const requestAmount = Number(params.amount || available);
+    const requestAmount = Number(params.amount || 0);
+    if (requestAmount < 100000) throw new Error('Số tiền rút tối thiểu 100,000 đ.');
 
-    await this.logAudit(actorUserId, 'SUBMIT_WITHDRAW_REQUEST', 'MERCHANT', merchantId,
-      { status: 'PENDING' },
-      { merchant_id: merchantId, amount: requestAmount, bank_name: params.bank_name, bank_account: params.bank_account }
+    const id = uuidv4();
+    const now = new Date().toISOString();
+    await this.db.execute(
+      `INSERT INTO withdraw_requests (id, merchant_id, requested_by, amount, bank_name, bank_account, status, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, 'PENDING', $7, $7)`,
+      [id, merchantId, actorUserId || null, requestAmount, params.bank_name || '', params.bank_account || '', now]
+    );
+
+    await this.logAudit(actorUserId, 'SUBMIT_WITHDRAW_REQUEST', 'WITHDRAW_REQUEST', id,
+      null, { merchant_id: merchantId, amount: requestAmount }
     );
 
     return {
-      id: `WD-${Date.now().toString(36).toUpperCase()}`,
+      id,
       merchant_id: merchantId,
       merchant_name: merchant.name,
       amount: requestAmount,
-      bank_name: params.bank_name || '',
-      bank_account: params.bank_account || '',
+      bank_name: params.bank_name,
+      bank_account: params.bank_account,
       status: 'PENDING',
-      message: `Yêu cầu rút ${requestAmount.toLocaleString('vi-VN')} đ đã được gửi. Admin sẽ xử lý trong 1-2 ngày làm việc.`,
+      message: `Yêu cầu rút ${requestAmount.toLocaleString('vi-VN')} đ đã gửi. Admin xử lý trong 1-2 ngày.`,
     };
   }
 
   async approveWithdraw(actorUserId: string | undefined, requestId: string) {
-    // Demo only — log audit
-    await this.logAudit(actorUserId, 'APPROVE_WITHDRAW', 'WITHDRAW_REQUEST', requestId, { status: 'PENDING' }, { status: 'PAID' });
+    const req = await this.db.queryOne(`SELECT * FROM withdraw_requests WHERE id = $1`, [requestId]);
+    if (!req) throw new Error('Yêu cầu rút tiền không tồn tại.');
+    const now = new Date().toISOString();
+    await this.db.execute(
+      `UPDATE withdraw_requests SET status = 'PAID', reviewed_by = $1, reviewed_at = $2, updated_at = $2 WHERE id = $3`,
+      [actorUserId || null, now, requestId]
+    );
+    await this.logAudit(actorUserId, 'APPROVE_WITHDRAW', 'WITHDRAW_REQUEST', requestId,
+      { status: 'PENDING' }, { status: 'PAID' }
+    );
     return { id: requestId, status: 'PAID' };
+  }
+
+  async getWithdrawRequests(merchantId?: string) {
+    // Thử đọc từ DB thật trước
+    try {
+      let sql = `
+        SELECT wr.*, m.name as merchant_name
+        FROM withdraw_requests wr
+        JOIN merchants m ON wr.merchant_id = m.id
+      `;
+      const params: any[] = [];
+      if (merchantId) {
+        sql += ` WHERE wr.merchant_id = $1`;
+        params.push(merchantId);
+      }
+      sql += ` ORDER BY wr.created_at DESC LIMIT 50`;
+      const rows = await this.db.query(sql, params);
+      if (rows.length > 0) return rows;
+    } catch {
+      // Bảng chưa có, dùng demo data
+    }
+
+    // Demo data khi chưa có yêu cầu thật
+    const allMerchants = await this.db.query(`SELECT id, name FROM merchants LIMIT 3`);
+    const demoAmounts = [34960000, 39995000, 14630000];
+    return allMerchants.map((m: any, i: number) => ({
+      id: `WD-DEMO-${i + 1}`,
+      merchant_id: m.id,
+      merchant_name: m.name,
+      amount: demoAmounts[i] || 10000000,
+      bank_name: i === 0 ? 'Vietcombank' : i === 1 ? 'MB Bank' : 'Techcombank',
+      bank_account: `****${1000 + i * 1111}`,
+      status: i === 2 ? 'PAID' : 'PENDING',
+      created_at: new Date(Date.now() - (i + 1) * 86400000).toISOString(),
+    })).filter((r: any) => !merchantId || r.merchant_id === merchantId);
   }
 
   // Immutable Ledger & Audit Trail

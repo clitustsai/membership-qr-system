@@ -601,7 +601,7 @@
                 <th class="py-3 px-4">Mã yêu cầu</th>
                 <th class="py-3 px-4">Cơ sở</th>
                 <th class="py-3 px-4">Số tiền giải ngân</th>
-                <th class="py-3 px-4">Tài khoản ngân hàng</th>
+                <th class="py-3 px-4">Ngân hàng / STK</th>
                 <th class="py-3 px-4">Thời gian</th>
                 <th class="py-3 px-4">Trạng thái</th>
                 <th class="py-3 px-4 text-right">Thao tác</th>
@@ -2128,24 +2128,28 @@
       const tbody = document.getElementById('withdraw-tbody');
       tbody.innerHTML = items.map(w => {
         const isPaid = w.status === 'PAID';
+        const isAdmin = currentRole === 'ADMIN';
         return `
           <tr class="hover:bg-surface-muted/50 transition">
-            <td class="py-3 px-4 font-mono font-bold text-text-primary">${w.id}</td>
+            <td class="py-3 px-4 font-mono font-bold text-text-primary text-[11px]">${w.id}</td>
             <td class="py-3 px-4 font-semibold">${w.merchant_name}</td>
             <td class="py-3 px-4 font-extrabold tabular-nums text-primary">${Number(w.amount).toLocaleString('vi-VN')} đ</td>
-            <td class="py-3 px-4 font-mono text-text-secondary">${w.bank_account}</td>
-            <td class="py-3 px-4 text-text-secondary">${new Date(w.requested_at).toLocaleDateString('vi-VN')}</td>
+            <td class="py-3 px-4 text-text-secondary">
+              <div class="font-semibold">${w.bank_name || '-'}</div>
+              <div class="font-mono text-[11px]">${w.bank_account || '-'}</div>
+            </td>
+            <td class="py-3 px-4 text-text-secondary">${new Date(w.created_at || w.requested_at).toLocaleDateString('vi-VN')}</td>
             <td class="py-3 px-4">
               <span class="px-2 py-0.5 rounded-pill text-[10px] font-bold ${isPaid ? 'bg-success-container text-success' : 'bg-warning-container text-warning'}">
                 ${isPaid ? '✓ Đã chuyển' : 'Chờ duyệt'}
               </span>
             </td>
             <td class="py-3 px-4 text-right">
-              ${!isPaid ? `
+              ${!isPaid && isAdmin ? `
                 <button onclick="approveWithdraw('${w.id}', this)" class="px-3 py-1.5 bg-primary text-white text-[11px] font-bold rounded-lg hover:bg-primary-hover shadow flex items-center gap-1 ml-auto">
                   <span class="material-symbols-outlined text-sm">account_balance</span> Duyệt giải ngân
                 </button>
-              ` : '<span class="text-text-tertiary text-[11px]">Hoàn tất</span>'}
+              ` : isPaid ? '<span class="text-success text-[11px] font-semibold">✓ Hoàn tất</span>' : '<span class="text-warning text-[11px]">Chờ Admin duyệt</span>'}
             </td>
           </tr>
         `;
