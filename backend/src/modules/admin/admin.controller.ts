@@ -178,6 +178,21 @@ export class AdminController {
     }
   }
 
+  async adjustWallet(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.params.userId as string;
+      const { amount, type, note } = req.body;
+      if (!amount || !type) {
+        res.status(400).json({ success: false, error: 'amount và type (TOPUP/WITHDRAW) là bắt buộc.' });
+        return;
+      }
+      const data = await adminService.adjustWalletBalance(req.user?.userId, userId, Number(amount), type, note);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async getFullLedger(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const data = await adminService.getFullLedger();

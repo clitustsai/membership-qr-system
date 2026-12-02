@@ -416,6 +416,58 @@ export class AdminService {
     return updated;
   }
 
+  // Demo: Admin nạp/rút tiền ví trực tiếp
+  async adjustWalletBalance(
+    actorUserId: string | undefined,
+    targetUserId: string,
+    amount: number,
+    type: 'TOPUP' | 'WITHDRAW',
+    note?: string
+  ) {
+    const wallet = await this.db.queryOne(
+      `SELECT * FROM member_wallets WHERE user_id = $1`,
+      [targetUserId]
+    );
+    if (!wallet) throw new Error('Ví không tồn tại.');
+
+    const currentBalance = Number(wallet.balance);
+    const newBalance = type === 'TOPUP'
+      ? currentBalance + Math.abs(amount)
+      : Math.max(0, currentBalance - Math.abs(amount));
+
+    const now = new Date().toISOString();
+    await this.db.execute(
+      `UPDATE member_wallets SET balance = $1, updated_at = $2 WHERE id = $3`,
+      [newBalance, now, wallet.id]
+    );
+
+    // Ghi ledger
+    const ledgerId = uuidv4();
+    const refCode = `ADMIN-${type}-${Date.now().toString(36).toUpperCase()}`;
+    await this.db.execute(
+      `INSERT INTO wallet_ledger_entries
+       (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, reference_id, description, created_at)
+       VALUES ($1, $2, $3, $4, 0, $5, $6, 'ADMIN_ADJUST', $7, $8, $9)`,
+      [
+        ledgerId,
+        wallet.id,
+        type === 'TOPUP' ? 'CREDIT' : 'DEBIT',
+        Math.abs(amount),
+        newBalance,
+        Number(wallet.promotional_balance),
+        refCode,
+        note || (type === 'TOPUP' ? 'Admin nạp tiền demo' : 'Admin rút tiền demo'),
+        now,
+      ]
+    );
+
+    await this.logAudit(actorUserId, `ADMIN_WALLET_${type}`, 'WALLET', wallet.id,
+      { balance: currentBalance }, { balance: newBalance }
+    );
+
+    return { userId: targetUserId, newBalance, type, amount: Math.abs(amount) };
+  }
+
   // Immutable Ledger & Audit Trail
   async getFullLedger(limit = 100) {
     return this.db.query(

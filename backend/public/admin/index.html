@@ -610,6 +610,39 @@
     </div>
   </div>
 
+  <!-- Wallet Adjust Modal -->
+  <div id="modal-wallet" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl border border-border space-y-4">
+      <div class="flex items-center justify-between border-b border-border pb-3">
+        <h3 class="text-sm font-bold text-text-primary">Điều chỉnh Số dư Ví</h3>
+        <button onclick="closeWalletModal()" class="text-text-secondary hover:text-text-primary"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="text-xs space-y-3">
+        <div id="wallet-user-info" class="p-3 bg-surface-muted rounded-xl">
+          <div id="wallet-user-name" class="font-bold text-text-primary"></div>
+          <div class="text-text-secondary mt-0.5">Số dư hiện tại: <span id="wallet-current-balance" class="font-bold text-primary tabular-nums"></span></div>
+        </div>
+        <input type="hidden" id="wallet-user-id">
+        <div>
+          <label class="block font-semibold mb-1">Số tiền (VND)</label>
+          <input type="number" id="wallet-amount" min="10000" step="100000" value="1000000" class="w-full px-3 py-2 border border-border rounded-lg tabular-nums text-sm">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Ghi chú (tuỳ chọn)</label>
+          <input type="text" id="wallet-note" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Demo nạp tiền...">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="adjustWallet('WITHDRAW')" class="flex-1 py-2.5 border-2 border-error text-error font-bold rounded-xl hover:bg-error hover:text-white transition flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-sm">arrow_upward</span> Rút tiền
+          </button>
+          <button onclick="adjustWallet('TOPUP')" class="flex-1 py-2.5 bg-success text-white font-bold rounded-xl hover:bg-emerald-700 transition flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-sm">arrow_downward</span> Nạp tiền
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer class="bg-surface border-t border-border py-4 text-center text-xs text-text-secondary mt-auto">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
       <div data-i18n="footerLeft">© 2026 Multi-Service Membership & QR Payment Platform</div>
@@ -1178,6 +1211,9 @@
               <button onclick="openEditRoleModal('${safeJson}')" class="px-2.5 py-1 bg-primary-container text-primary rounded-lg font-semibold hover:bg-primary hover:text-white transition">
                 Phân quyền
               </button>
+              <button onclick="openWalletModal('${u.id}', '${(u.full_name || u.email).replace(/'/g, "\\'")}', ${Number(u.balance || 0)})" class="px-2.5 py-1 bg-success-container text-success rounded-lg font-semibold hover:bg-success hover:text-white transition">
+                Nạp/Rút
+              </button>
               <button onclick="toggleUserStatus('${u.id}', '${isActive ? 'LOCKED' : 'ACTIVE'}')" class="px-2.5 py-1 border border-border rounded-lg text-text-secondary hover:text-text-primary">
                 ${isActive ? 'Khoá' : 'Mở'}
               </button>
@@ -1514,6 +1550,41 @@
         });
         closeDrawer();
         showToast('Đã từ chối kỳ đối soát & lưu DB.', 'error');
+        await loadAdminDashboardData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ==================== WALLET ADJUST ====================
+    function openWalletModal(userId, userName, currentBalance) {
+      document.getElementById('wallet-user-id').value = userId;
+      document.getElementById('wallet-user-name').textContent = userName;
+      document.getElementById('wallet-current-balance').textContent = Number(currentBalance).toLocaleString('vi-VN') + ' đ';
+      document.getElementById('wallet-amount').value = 1000000;
+      document.getElementById('wallet-note').value = '';
+      document.getElementById('modal-wallet').classList.remove('hidden');
+    }
+
+    function closeWalletModal() {
+      document.getElementById('modal-wallet').classList.add('hidden');
+    }
+
+    async function adjustWallet(type) {
+      const userId = document.getElementById('wallet-user-id').value;
+      const amount = Number(document.getElementById('wallet-amount').value);
+      const note = document.getElementById('wallet-note').value.trim();
+      if (!amount || amount < 10000) {
+        showToast('Số tiền tối thiểu 10,000 đ', 'error');
+        return;
+      }
+      try {
+        const res = await apiFetch(`/admin/users/${userId}/wallet/adjust`, {
+          method: 'POST',
+          body: JSON.stringify({ amount, type, note })
+        });
+        closeWalletModal();
+        showToast(`${type === 'TOPUP' ? 'Nạp' : 'Rút'} ${amount.toLocaleString('vi-VN')} đ thành công! Số dư mới: ${Number(res.data.newBalance).toLocaleString('vi-VN')} đ`);
         await loadAdminDashboardData();
       } catch (err) {
         showToast(err.message, 'error');

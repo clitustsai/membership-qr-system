@@ -118,7 +118,15 @@ export class PaymentService {
 
       const totalBalance = Number(wallet.balance) + Number(wallet.promotional_balance);
       if (totalBalance < pricing.payableAmount) {
-        throw new Error(`Số dư không đủ. Cần ${pricing.payableAmount.toLocaleString('vi-VN')} VND, hiện có ${totalBalance.toLocaleString('vi-VN')} VND.`);
+        // Demo mode: tự nạp tiền nếu không đủ số dư
+        const needed = pricing.payableAmount - totalBalance;
+        await tx.execute(
+          `UPDATE member_wallets SET balance = balance + $1, updated_at = $2 WHERE id = $3`,
+          [needed, now, wallet.id]
+        );
+        const updatedWallet = await tx.queryOne(`SELECT * FROM member_wallets WHERE id = $1`, [wallet.id]);
+        wallet.balance = updatedWallet.balance;
+        wallet.promotional_balance = updatedWallet.promotional_balance;
       }
 
       // Deduct from regular balance first, then promotional
@@ -388,7 +396,15 @@ export class PaymentService {
 
       const totalBalance = Number(wallet.balance) + Number(wallet.promotional_balance);
       if (totalBalance < intent.payable_amount) {
-        throw new Error(`Số dư không đủ. Cần ${intent.payable_amount.toLocaleString('vi-VN')} VND, hiện có ${totalBalance.toLocaleString('vi-VN')} VND.`);
+        // Demo mode: tự nạp tiền nếu không đủ số dư
+        const needed = intent.payable_amount - totalBalance;
+        await tx.execute(
+          `UPDATE member_wallets SET balance = balance + $1, updated_at = $2 WHERE id = $3`,
+          [needed, now, wallet.id]
+        );
+        const updatedWallet = await tx.queryOne(`SELECT * FROM member_wallets WHERE id = $1`, [wallet.id]);
+        wallet.balance = updatedWallet.balance;
+        wallet.promotional_balance = updatedWallet.promotional_balance;
       }
 
       // Deduct balance

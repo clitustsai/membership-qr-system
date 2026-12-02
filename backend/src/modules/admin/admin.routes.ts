@@ -16,6 +16,7 @@ router.get('/users', (req, res, next) => controller.getUsers(req, res, next));
 router.post('/users', (req, res, next) => controller.createManagedUser(req, res, next));
 router.post('/users/:userId/role', (req, res, next) => controller.assignUserRole(req, res, next));
 router.patch('/users/:userId/status', (req, res, next) => controller.updateUserStatus(req, res, next));
+router.post('/users/:userId/wallet/adjust', (req, res, next) => controller.adjustWallet(req, res, next));
 router.delete('/roles/:roleId', (req, res, next) => controller.revokeRoleAssignment(req, res, next));
 
 // Topup Packages Management
