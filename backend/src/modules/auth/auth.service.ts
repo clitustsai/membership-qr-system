@@ -68,9 +68,9 @@ export class AuthService {
 
     return {
       success: true,
-      message: sent ? 'Mã OTP đã được gửi đến email của bạn.' : 'Mã OTP đã được tạo (môi trường kiểm thử).',
-      // In dev or testing, provide devOtp if SMTP cannot deliver externally
-      devOtp: env.NODE_ENV !== 'production' || !sent ? otp : undefined,
+      message: sent ? 'Mã OTP đã được gửi đến email của bạn.' : `Mã OTP của bạn là: ${otp} (Gmail chưa cấu hình)`,
+      // Always return devOtp if email not sent so user can still login
+      devOtp: !sent ? otp : undefined,
     };
   }
 
