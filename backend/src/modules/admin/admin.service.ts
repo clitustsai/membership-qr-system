@@ -468,6 +468,87 @@ export class AdminService {
     return { userId: targetUserId, newBalance, type, amount: Math.abs(amount) };
   }
 
+  // Merchant revenue stats for dashboard
+  async getMerchantStats() {
+    const merchants = await this.db.query(`SELECT id, name FROM merchants ORDER BY name ASC`);
+    const stats = [];
+    for (const m of merchants) {
+      const txData = await this.db.queryOne(
+        `SELECT COUNT(*) as tx_count,
+                COALESCE(SUM(gross_amount), 0) as total_gross,
+                COALESCE(SUM(payable_amount), 0) as total_payable,
+                COALESCE(SUM(platform_fee), 0) as total_fee,
+                COALESCE(SUM(merchant_net_amount), 0) as total_net
+         FROM payment_transactions
+         WHERE merchant_id = $1 AND status = 'CONFIRMED'`,
+        [m.id]
+      );
+      const settled = await this.db.queryOne(
+        `SELECT COALESCE(SUM(total_net), 0) as settled FROM settlement_batches WHERE merchant_id = $1 AND status = 'APPROVED'`,
+        [m.id]
+      );
+      stats.push({
+        merchant_id: m.id,
+        merchant_name: m.name,
+        tx_count: Number(txData?.tx_count || 0),
+        total_gross: Number(txData?.total_gross || 0),
+        total_payable: Number(txData?.total_payable || 0),
+        total_fee: Number(txData?.total_fee || 0),
+        total_net: Number(txData?.total_net || 0),
+        total_settled: Number(settled?.settled || 0),
+        pending_payout: Math.max(0, Number(txData?.total_net || 0) - Number(settled?.settled || 0)),
+      });
+    }
+    return stats;
+  }
+
+  // Demo withdraw requests
+  async getWithdrawRequests() {
+    const merchants = await this.db.query(`SELECT id, name FROM merchants ORDER BY name ASC`);
+    const requests = [];
+    for (const m of merchants) {
+      const pending = await this.db.queryOne(
+        `SELECT COALESCE(SUM(total_net), 0) as amount FROM settlement_batches WHERE merchant_id = $1 AND status = 'APPROVED'`,
+        [m.id]
+      );
+      const amount = Number(pending?.amount || 0);
+      if (amount > 0) {
+        requests.push({
+          id: `WD-${m.id.substring(0, 8)}`,
+          merchant_id: m.id,
+          merchant_name: m.name,
+          amount,
+          bank_account: '****' + Math.floor(1000 + Math.random() * 9000),
+          status: 'PENDING',
+          requested_at: new Date(Date.now() - Math.random() * 86400000 * 3).toISOString(),
+        });
+      }
+    }
+    // Add demo requests if none
+    if (!requests.length) {
+      const allMerchants = await this.db.query(`SELECT id, name FROM merchants LIMIT 3`);
+      const demoAmounts = [34960000, 39995000, 14630000];
+      allMerchants.forEach((m, i) => {
+        requests.push({
+          id: `WD-DEMO-${i + 1}`,
+          merchant_id: m.id,
+          merchant_name: m.name,
+          amount: demoAmounts[i] || 10000000,
+          bank_account: `****${1000 + i * 1111}`,
+          status: i === 2 ? 'PAID' : 'PENDING',
+          requested_at: new Date(Date.now() - (i + 1) * 86400000).toISOString(),
+        });
+      });
+    }
+    return requests;
+  }
+
+  async approveWithdraw(actorUserId: string | undefined, requestId: string) {
+    // Demo only — log audit
+    await this.logAudit(actorUserId, 'APPROVE_WITHDRAW', 'WITHDRAW_REQUEST', requestId, { status: 'PENDING' }, { status: 'PAID' });
+    return { id: requestId, status: 'PAID' };
+  }
+
   // Immutable Ledger & Audit Trail
   async getFullLedger(limit = 100) {
     return this.db.query(

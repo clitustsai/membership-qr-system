@@ -193,6 +193,27 @@ export class AdminController {
     }
   }
 
+  async getMerchantStats(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.getMerchantStats();
+      res.json({ success: true, data });
+    } catch (err) { next(err); }
+  }
+
+  async getWithdrawRequests(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.getWithdrawRequests();
+      res.json({ success: true, data });
+    } catch (err) { next(err); }
+  }
+
+  async approveWithdraw(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await adminService.approveWithdraw(req.user?.userId, req.params.id);
+      res.json({ success: true, data });
+    } catch (err) { next(err); }
+  }
+
   async getFullLedger(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const data = await adminService.getFullLedger();

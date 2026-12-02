@@ -37,6 +37,11 @@ router.post('/settlements/:id/submit', (req, res, next) => controller.submitSett
 router.post('/settlements/:id/approve', (req, res, next) => controller.approveSettlement(req, res, next));
 router.post('/settlements/:id/reject', (req, res, next) => controller.rejectSettlement(req, res, next));
 
+// Merchant Stats & Withdraw Requests
+router.get('/merchant-stats', (req, res, next) => controller.getMerchantStats(req, res, next));
+router.get('/withdraw-requests', (req, res, next) => controller.getWithdrawRequests(req, res, next));
+router.post('/withdraw-requests/:id/approve', (req, res, next) => controller.approveWithdraw(req, res, next));
+
 // Immutable Ledger
 router.get('/ledger', (req, res, next) => controller.getFullLedger(req, res, next));
 

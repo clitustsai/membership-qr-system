@@ -70,7 +70,35 @@ async function ensureOperationalSeeds(db: DBClient): Promise<void> {
     );
   }
 
-  // 4. Ensure initial settlement batches exist in DB for Admin Reconciliation
+  // 4. Ensure kimchi2008@gmail.com exists as MEMBER with balance
+  let kimchiUser = await db.queryOne(`SELECT id FROM users WHERE email = $1`, ['kimchi2008@gmail.com']);
+  if (!kimchiUser) {
+    const kimchiId = uuidv4();
+    await db.execute(
+      `INSERT INTO users (id, phone, email, full_name, preferred_locale, status) VALUES
+       ($1, '0906857332', 'kimchi2008@gmail.com', 'Kim Chi', 'vi', 'ACTIVE')`,
+      [kimchiId]
+    );
+    await db.execute(
+      `INSERT INTO role_assignments (id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+      [uuidv4(), kimchiId]
+    );
+    kimchiUser = { id: kimchiId };
+  }
+  const kimchiWallet = await db.queryOne(`SELECT id FROM member_wallets WHERE user_id = $1`, [kimchiUser.id]);
+  if (!kimchiWallet) {
+    const wid = uuidv4();
+    await db.execute(
+      `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status) VALUES ($1, $2, 5000000, 500000, 'ACTIVE')`,
+      [wid, kimchiUser.id]
+    );
+    await db.execute(
+      `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description) VALUES ($1, $2, 'CREDIT', 5000000, 500000, 5000000, 500000, 'TOPUP', 'Nạp tiền demo')`,
+      [uuidv4(), wid]
+    );
+  }
+
+  // 5. Ensure initial settlement batches exist in DB for Admin Reconciliation
   const existingSettlements = await db.queryOne(`SELECT id FROM settlement_batches LIMIT 1`);
   if (!existingSettlements) {
     const allMerchants = await db.query(`SELECT id, name FROM merchants LIMIT 3`);
@@ -217,7 +245,7 @@ export async function seedDatabase(db: DBClient): Promise<void> {
   );
 
   // 5. Demo Users & Wallets
-  // Member
+  // Member demo 1
   const memberUserId = uuidv4();
   await db.execute(
     `INSERT INTO users (id, phone, email, full_name, preferred_locale, status) VALUES
@@ -231,14 +259,36 @@ export async function seedDatabase(db: DBClient): Promise<void> {
   const memberWalletId = uuidv4();
   await db.execute(
     `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status) VALUES
-     ($1, $2, 1500000, 100000, 'ACTIVE')`,
+     ($1, $2, 5000000, 500000, 'ACTIVE')`,
     [memberWalletId, memberUserId]
   );
-  // Initial Ledger entry
   await db.execute(
     `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description) VALUES
-     ($1, $2, 'CREDIT', 1500000, 100000, 1500000, 100000, 'TOPUP', 'Nạp tiền khởi tạo số dư demo')`,
+     ($1, $2, 'CREDIT', 5000000, 500000, 5000000, 500000, 'TOPUP', 'Nạp Gói VIP Kim Cương - Demo')`,
     [uuidv4(), memberWalletId]
+  );
+
+  // Member demo 2 - kimchi (demo khách hàng thực)
+  const kimchiId = uuidv4();
+  await db.execute(
+    `INSERT INTO users (id, phone, email, full_name, preferred_locale, status) VALUES
+     ($1, '0906857332', 'kimchi2008@gmail.com', 'Kim Chi', 'vi', 'ACTIVE')`,
+    [kimchiId]
+  );
+  await db.execute(
+    `INSERT INTO role_assignments (id, user_id, role) VALUES ($1, $2, 'MEMBER')`,
+    [uuidv4(), kimchiId]
+  );
+  const kimchiWalletId = uuidv4();
+  await db.execute(
+    `INSERT INTO member_wallets (id, user_id, balance, promotional_balance, status) VALUES
+     ($1, $2, 5000000, 500000, 'ACTIVE')`,
+    [kimchiWalletId, kimchiId]
+  );
+  await db.execute(
+    `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description) VALUES
+     ($1, $2, 'CREDIT', 5000000, 500000, 5000000, 500000, 'TOPUP', 'Nạp tiền demo - Gói VIP Kim Cương')`,
+    [uuidv4(), kimchiWalletId]
   );
 
   // Cashier

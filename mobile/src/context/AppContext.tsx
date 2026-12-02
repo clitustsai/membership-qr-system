@@ -146,6 +146,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setActiveRole(resolvedRole);
     Storage.setItem('active_role', resolvedRole);
     setScreenStack([{ screen: isPartnerRole(resolvedRole) ? 'A01_DASHBOARD' : 'B01_HOME' }]);
+    // Refresh balance from DB after login
+    setTimeout(async () => {
+      try {
+        const me = await Api.getMe();
+        if (me) {
+          setUser(me.user);
+          setWallet(me.wallet);
+        }
+      } catch { /* keep existing */ }
+    }, 500);
   };
 
   const updateBalance = (delta: number, isPromo: boolean = false) => {
