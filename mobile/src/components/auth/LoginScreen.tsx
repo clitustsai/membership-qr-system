@@ -17,7 +17,7 @@ export const LoginScreen: React.FC = () => {
   const handleLogin = async () => {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      showToast('Vui lòng nhập địa chỉ Email hợp lệ', 'error');
+      showToast(t.loginSubtitle, 'error');
       return;
     }
 
@@ -30,9 +30,9 @@ export const LoginScreen: React.FC = () => {
         wallet: res.wallet,
         activeRole: res.activeRole,
       });
-      showToast('Đăng nhập thành công!', 'success');
+      showToast(t.loginBtn, 'success');
     } catch (err: any) {
-      showToast(err.message || 'Không thể kết nối máy chủ. Thử lại sau.', 'error');
+      showToast(err.message || t.loginSubtitle, 'error');
     } finally {
       setIsLoading(false);
     }
@@ -40,7 +40,7 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <SafeContainer>
-      <Header authMode title="Đăng nhập" showRoleSwitcher={false} />
+      <Header authMode title={t.loginBtnAlt} showRoleSwitcher={false} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -51,13 +51,13 @@ export const LoginScreen: React.FC = () => {
             <Ionicons name="shield-checkmark" size={30} color={Colors.onPrimary} />
           </View>
           <Text style={styles.title}>{t.loginTitle}</Text>
-          <Text style={styles.subtitle}>Đăng nhập nhanh — không cần mật khẩu</Text>
+          <Text style={styles.subtitle}>{t.loginSubtitleAlt}</Text>
         </View>
 
         <View style={styles.formCard}>
           <Input
-            label="Địa chỉ Email"
-            placeholder="Nhập email của bạn"
+            label={t.loginEmailInputLabel}
+            placeholder={t.loginEmailInputPlaceholder}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -66,7 +66,7 @@ export const LoginScreen: React.FC = () => {
           />
 
           <Button
-            title="Đăng nhập"
+            title={t.loginBtnAlt}
             onPress={handleLogin}
             loading={isLoading}
             variant="primary"
@@ -78,18 +78,18 @@ export const LoginScreen: React.FC = () => {
             onPress={() => navigateTo('AUTH_REGISTER')}
             style={styles.switchAuthBtn}
           >
-            <Text style={styles.switchAuthText}>Chưa có tài khoản? Đăng ký ngay</Text>
+            <Text style={styles.switchAuthText}>{t.noAccountAlt}</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.infoBox}>
           <View style={styles.infoHeader}>
             <Ionicons name="information-circle-outline" size={18} color={Colors.primary} />
-            <Text style={styles.infoTitle}>Phân quyền theo Email</Text>
+            <Text style={styles.infoTitle}>{t.roleInfoTitle}</Text>
           </View>
-          <Text style={styles.infoLine}>• phamtheants@gmail.com → Chủ cơ sở</Text>
-          <Text style={styles.infoLine}>• anmsat8@gmail.com → Thu ngân</Text>
-          <Text style={styles.infoLine}>• Các email khác → Hội viên</Text>
+          <Text style={styles.infoLine}>{t.roleOwnerInfo}</Text>
+          <Text style={styles.infoLine}>{t.roleCashierInfo}</Text>
+          <Text style={styles.infoLine}>{t.roleMemberInfo}</Text>
         </View>
       </ScrollView>
     </SafeContainer>

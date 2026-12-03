@@ -36,14 +36,14 @@ export const MemberReceiptModal: React.FC = () => {
           </View>
           <Text style={styles.amountDisplay}>{formatVND(finalPayable)}</Text>
           <View style={styles.statusPill}>
-            <Text style={styles.statusPillText}>Đã thanh toán</Text>
+            <Text style={styles.statusPillText}>{t.receiptStatusPaid}</Text>
           </View>
         </View>
 
         {/* Stitch B12 Receipt Details */}
         <View style={styles.detailsCard}>
           <View style={styles.row}>
-            <Text style={styles.label}>Cơ sở nhận</Text>
+            <Text style={styles.label}>{t.receiptVenueLabel}</Text>
             <Text style={styles.valRight} numberOfLines={2}>
               {merchantName} · {branchName}
             </Text>
@@ -62,30 +62,20 @@ export const MemberReceiptModal: React.FC = () => {
           </View>
 
           <View style={styles.row}>
-            <Text style={styles.label}>Hình thức</Text>
-            <Text style={styles.valRight}>Ví hội viên (QR)</Text>
+            <Text style={styles.label}>{t.receiptMethodLabel}</Text>
+            <Text style={styles.valRight}>{t.receiptMethodValue}</Text>
           </View>
 
           <View style={styles.balanceRow}>
-            <Text style={styles.label}>Số dư khả dụng còn lại</Text>
+            <Text style={styles.label}>{t.receiptBalanceLabel}</Text>
             <Text style={styles.balanceRemainVal}>{formatVND(balanceAfter)}</Text>
           </View>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
-        <Button
-          title={t.backHomeBtn}
-          onPress={() => navigateTo('B01_HOME')}
-          variant="primary"
-          size="lg"
-        />
-        <Button
-          title="Xem chi tiết giao dịch"
-          onPress={() => navigateTo('B14_HISTORY')}
-          variant="secondary"
-          size="md"
-        />
+        <Button title={t.backHomeBtn} onPress={() => navigateTo('B01_HOME')} variant="primary" size="lg" />
+        <Button title={t.viewHistoryBtn} onPress={() => navigateTo('B14_HISTORY')} variant="secondary" size="md" />
       </View>
     </SafeContainer>
   );

@@ -24,7 +24,7 @@ export const MemberMyQRScreen: React.FC = () => {
       setQrPayload(res.qrPayload);
       setTokenCode(res.tokenCode);
       setTimeLeft(120);
-      showToast('Đã tạo mã thanh toán mới!', 'success');
+    showToast(t.myQrCreatedSuccess, 'success');
     } catch {
       const fallbackCode = `MEM_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
       setQrPayload(`MEMBER_QR:${fallbackCode}`);
@@ -61,16 +61,13 @@ export const MemberMyQRScreen: React.FC = () => {
 
   return (
     <SafeContainer>
-      <Header title="Mã thanh toán" showBack onBack={goBack} />
+      <Header title={t.myQrTitle} showBack onBack={goBack} />
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Stitch B16 High-Contrast White QR Card */}
         <View style={styles.qrCard}>
           <Text style={styles.memberIdentity}>
-            {cleanName} · Mã HV {maskedPhone}
+            {cleanName} · {t.myQrMemberCode} {maskedPhone}
           </Text>
 
           <View style={styles.qrQuietBox}>
@@ -82,37 +79,21 @@ export const MemberMyQRScreen: React.FC = () => {
           </View>
 
           <View style={[styles.timerPill, timeLeft < 20 && styles.timerPillUrgent]}>
-            <Ionicons
-              name="time-outline"
-              size={16}
-              color={timeLeft < 20 ? Colors.error : Colors.onTertiary}
-            />
+            <Ionicons name="time-outline" size={16} color={timeLeft < 20 ? Colors.error : Colors.onTertiary} />
             <Text style={[styles.timerText, timeLeft < 20 && { color: Colors.error }]}>
-              Hiệu lực trong {formatTimer(timeLeft)}
+              {t.myQrValidFor} {formatTimer(timeLeft)}
             </Text>
           </View>
 
-          <Text style={styles.qrGuide}>
-            Đưa mã này cho thu ngân quét. Bạn sẽ cần xác nhận số tiền trên điện thoại trước khi trừ ví.
-          </Text>
+          <Text style={styles.qrGuide}>{t.myQrGuide}</Text>
 
-          <Button
-            title={t.refreshQrBtn}
-            onPress={fetchNewQr}
-            loading={isLoading}
-            variant="outline"
-            size="md"
-            style={styles.refreshBtn}
-            icon={<Ionicons name="refresh-outline" size={16} color={Colors.primary} />}
-          />
+          <Button title={t.refreshQrBtn} onPress={fetchNewQr} loading={isLoading} variant="outline" size="md" style={styles.refreshBtn} icon={<Ionicons name="refresh-outline" size={16} color={Colors.primary} />} />
         </View>
 
         {/* Bottom Security Card (Stitch B16) */}
         <View style={styles.securityCard}>
           <Ionicons name="shield-checkmark-outline" size={20} color={Colors.primary} />
-          <Text style={styles.securityText}>
-            Mã dùng một lần, tự huỷ sau 120s và không chứa số dư hay thông tin tài khoản cá nhân.
-          </Text>
+          <Text style={styles.securityText}>{t.myQrSecurityNote}</Text>
         </View>
       </ScrollView>
     </SafeContainer>

@@ -86,7 +86,7 @@ export const CashierCreatePaymentModal: React.FC = () => {
 
   return (
     <SafeContainer>
-      <Header title={t.createIntentTitle} showBack onBack={goBack} rightBadge="ĐỐI TÁC" />
+      <Header title={t.createIntentTitle} showBack onBack={goBack} rightBadge={t.partnerBadge} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -96,13 +96,8 @@ export const CashierCreatePaymentModal: React.FC = () => {
         <Card variant="flat" style={styles.inputCard}>
           <View style={styles.memberHeaderRow}>
             <Text style={styles.label}>{t.memberCodeLabel}</Text>
-            <TouchableOpacity
-              onPress={() => {
-                setMemberCode('0901234821');
-                showToast('Đã điền SĐT Minh Anh: 0901234821', 'info');
-              }}
-            >
-              <Text style={styles.quickMemberLink}>⚡ Điền SĐT Minh Anh</Text>
+            <TouchableOpacity onPress={() => { setMemberCode('0901234821'); showToast(t.quickFillMinhAnh, 'info'); }}>
+              <Text style={styles.quickMemberLink}>{t.quickFillMinhAnh}</Text>
             </TouchableOpacity>
           </View>
           <Input
@@ -113,13 +108,8 @@ export const CashierCreatePaymentModal: React.FC = () => {
             leftIcon={<Ionicons name="person-outline" size={20} color={Colors.textSecondary} />}
           />
 
-          <Text style={styles.label}>Bàn / Phòng</Text>
-          <Input
-            placeholder="VD: Phòng VIP 02, Bàn 08"
-            value={tableName}
-            onChangeText={setTableName}
-            leftIcon={<Ionicons name="bookmark-outline" size={20} color={Colors.textSecondary} />}
-          />
+          <Text style={styles.label}>{t.tableRoomInputLabel}</Text>
+          <Input placeholder={t.tableRoomInputPlaceholder} value={tableName} onChangeText={setTableName} leftIcon={<Ionicons name="bookmark-outline" size={20} color={Colors.textSecondary} />} />
         </Card>
 
         {/* Large Bill Amount Display */}

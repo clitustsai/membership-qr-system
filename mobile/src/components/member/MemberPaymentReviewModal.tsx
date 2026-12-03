@@ -55,12 +55,9 @@ export const MemberPaymentReviewModal: React.FC = () => {
 
   return (
     <SafeContainer>
-      <Header title="Xác nhận thanh toán" showBack onBack={goBack} />
+      <Header title={t.confirmPayTitle} showBack onBack={goBack} />
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Stitch B10 Merchant & Amount Hero Card */}
         <View style={styles.heroCard}>
           <View style={styles.venueIconSquare}>
@@ -71,14 +68,14 @@ export const MemberPaymentReviewModal: React.FC = () => {
             <Text style={styles.branchSub}>{branchName}</Text>
           </View>
           <View style={styles.heroAmountWrap}>
-            <Text style={styles.heroAmountLabel}>Số tiền thanh toán</Text>
+            <Text style={styles.heroAmountLabel}>{t.paymentAmountTitle}</Text>
             <Text style={styles.heroAmountValue}>{formatVND(finalPayable)}</Text>
           </View>
         </View>
 
         {/* Financial Breakdown */}
         <View style={styles.sectionCard}>
-          <Text style={styles.cardTitle}>Chi tiết giao dịch</Text>
+          <Text style={styles.cardTitle}>{t.paymentDetailTitle}</Text>
 
           <View style={styles.row}>
             <Text style={styles.label}>{t.originalBill}</Text>
@@ -101,7 +98,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
         {/* Wallet Balance Impact */}
         <View style={styles.sectionCard}>
           <View style={styles.row}>
-            <Text style={styles.label}>Số dư khả dụng</Text>
+            <Text style={styles.label}>{t.currentBalanceLabel}</Text>
             <Text style={styles.val}>{formatVND(currentBalance)}</Text>
           </View>
           <View style={styles.row}>
@@ -115,9 +112,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
         {/* Helper Guidance */}
         <View style={styles.infoNote}>
           <Ionicons name="information-circle-outline" size={20} color={Colors.primary} />
-          <Text style={styles.infoNoteText}>
-            Kiểm tra tên cơ sở và số tiền trước khi xác nhận. Giao dịch yêu cầu xác thực bằng mã PIN 6 chữ số.
-          </Text>
+          <Text style={styles.infoNoteText}>{t.paymentInfoNote}</Text>
         </View>
       </ScrollView>
 
@@ -132,7 +127,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
           icon={<Ionicons name="lock-closed-outline" size={18} color={Colors.onPrimary} />}
         />
         <Button
-          title="Huỷ giao dịch"
+          title={t.cancelTxBtn}
           onPress={goBack}
           variant="ghost"
           size="md"
@@ -144,7 +139,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
         onClose={() => setIsPinModalVisible(false)}
         onSuccess={handleAuthorizeWithPin}
         title={t.pinModalTitle}
-        description={`Xác nhận thanh toán ${formatVND(finalPayable)}`}
+        description={`${t.pinConfirmDesc} ${formatVND(finalPayable)}`}
       />
     </SafeContainer>
   );

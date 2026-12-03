@@ -46,7 +46,7 @@ export const CashierWaitingModal: React.FC = () => {
 
   return (
     <SafeContainer>
-      <Header title={t.waitingModalTitle} showBack onBack={goBack} rightBadge="ĐỐI TÁC" />
+      <Header title={t.waitingModalTitle} showBack onBack={goBack} rightBadge={t.partnerBadge} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -60,24 +60,21 @@ export const CashierWaitingModal: React.FC = () => {
               <View style={styles.successIconCircle}>
                 <Ionicons name="checkmark" size={48} color={Colors.onPrimary} />
               </View>
-              <Text style={styles.successTitle}>Đã Thu Tiền Thành Công!</Text>
-              <Text style={styles.successSub}>Hoá đơn đã được thanh toán qua ví hội viên</Text>
+              <Text style={styles.successTitle}>{t.successCollectedTitle}</Text>
+              <Text style={styles.successSub}>{t.successCollectedSub}</Text>
             </View>
           ) : (
             <View style={styles.waitingBox}>
               <View style={styles.spinnerCircle}>
                 <ActivityIndicator size="large" color={Colors.primary} />
               </View>
-
-              {/* Countdown circle/timer */}
               <View style={styles.timerRow}>
                 <Ionicons name="time-outline" size={18} color={Colors.primary} />
                 <Text style={styles.timerText}>
                   {t.autoCancelIn}: <Text style={styles.timerHighlight}>{timeLeft}s</Text>
                 </Text>
               </View>
-
-              <Badge label="Đang chờ hội viên nhập PIN..." variant="primary" size="md" />
+              <Badge label={t.waitingPinBadge} variant="primary" size="md" />
             </View>
           )}
 
@@ -89,19 +86,16 @@ export const CashierWaitingModal: React.FC = () => {
             </View>
 
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Hội viên / SĐT</Text>
+              <Text style={styles.summaryLabel}>{t.memberPhoneLabel}</Text>
               <Text style={styles.summaryVal}>{memberCode}</Text>
             </View>
-
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Bàn / Phòng</Text>
+              <Text style={styles.summaryLabel}>{t.tableRoomSummaryLabel}</Text>
               <Text style={styles.summaryVal}>{tableName}</Text>
             </View>
-
             <View style={styles.divider} />
-
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Số tiền thu:</Text>
+              <Text style={styles.summaryLabel}>{t.amountCollectedLabel}</Text>
               <Text style={styles.summaryAmount}>{formatVND(finalAmount)}</Text>
             </View>
           </View>
@@ -109,13 +103,9 @@ export const CashierWaitingModal: React.FC = () => {
 
         {/* Simulate Confirmation for Demo Testing */}
         {!isConfirmed && (
-          <TouchableOpacity
-            onPress={handleSimulateMemberAccept}
-            style={styles.simulateBtn}
-            activeOpacity={0.85}
-          >
+          <TouchableOpacity onPress={handleSimulateMemberAccept} style={styles.simulateBtn} activeOpacity={0.85}>
             <Ionicons name="flash" size={18} color={Colors.goldDark} />
-            <Text style={styles.simulateBtnText}>⚡ Giả lập Hội viên đã bấm Đồng ý & Nhập PIN</Text>
+            <Text style={styles.simulateBtnText}>{t.simulateMemberAccept}</Text>
           </TouchableOpacity>
         )}
 

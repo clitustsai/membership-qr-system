@@ -74,10 +74,10 @@ export const MemberHomeScreen: React.FC = () => {
 
   const getCategoryLabel = (m: Merchant) => {
     const code = (m.categoryCode || '').toUpperCase();
-    if (code === 'RESTAURANT') return 'Nhà hàng';
-    if (code === 'KTV') return 'KTV';
-    if (code === 'MASSAGE') return 'Massage';
-    return m.categoryName || 'Đối tác';
+    if (code === 'RESTAURANT') return t.categoryLabelRestaurant;
+    if (code === 'KTV') return t.categoryLabelKTV;
+    if (code === 'MASSAGE') return t.categoryLabelMassage;
+    return m.categoryName || t.categoryLabelPartner;
   };
 
   return (
@@ -372,7 +372,7 @@ export const MemberHomeScreen: React.FC = () => {
                     </Text>
                     <View style={styles.txStatusPill}>
                       <Text style={styles.txStatusText}>
-                        {tx.type === 'TOPUP' ? 'Thành công' : 'Đã thanh toán'}
+                        {tx.type === 'TOPUP' ? t.txStatusSuccess : t.txStatusPaid}
                       </Text>
                     </View>
                   </View>

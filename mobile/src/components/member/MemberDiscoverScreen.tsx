@@ -37,10 +37,10 @@ export const MemberDiscoverScreen: React.FC = () => {
 
   const getCategoryLabel = (m: Merchant) => {
     const code = (m.categoryCode || '').toUpperCase();
-    if (code === 'RESTAURANT') return 'Nhà hàng';
-    if (code === 'KTV') return 'KTV';
-    if (code === 'MASSAGE') return 'Massage';
-    return m.categoryName || 'Đối tác';
+    if (code === 'RESTAURANT') return t.categoryLabelRestaurant;
+    if (code === 'KTV') return t.categoryLabelKTV;
+    if (code === 'MASSAGE') return t.categoryLabelMassage;
+    return m.categoryName || t.categoryLabelPartner;
   };
 
   const filteredList = (Array.isArray(merchants) ? merchants : []).filter((m) => {
@@ -84,23 +84,16 @@ export const MemberDiscoverScreen: React.FC = () => {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} />}
       >
         <View style={styles.titleRow}>
-          <Text style={styles.screenTitle}>Dịch vụ & Cơ sở đối tác</Text>
+          <Text style={styles.screenTitle}>{t.discoverTitle}</Text>
           <View style={styles.countBadge}>
-            <Text style={styles.countText}>{filteredList.length} cơ sở</Text>
+            <Text style={styles.countText}>{filteredList.length} {t.categoryLabelPartner.toLowerCase()}</Text>
           </View>
         </View>
 
         {/* Search Bar */}
         <View style={styles.searchBox}>
           <Ionicons name="search-outline" size={20} color={Colors.textSecondary} />
-          <TextInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Tìm tên quán, địa chỉ, KTV, Spa..."
-            placeholderTextColor={Colors.textMuted}
-            style={styles.searchInput}
-            returnKeyType="search"
-          />
+          <TextInput value={searchQuery} onChangeText={setSearchQuery} placeholder={t.discoverSearchPlaceholder} placeholderTextColor={Colors.textMuted} style={styles.searchInput} returnKeyType="search" />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearBtn}>
               <Ionicons name="close-circle" size={18} color={Colors.textMuted} />
@@ -147,8 +140,8 @@ export const MemberDiscoverScreen: React.FC = () => {
         {filteredList.length === 0 ? (
           <View style={styles.emptyCard}>
             <Ionicons name="search-outline" size={40} color={Colors.textMuted} />
-            <Text style={styles.emptyTitle}>Không tìm thấy cơ sở phù hợp</Text>
-            <Text style={styles.emptySub}>Thử tìm từ khoá khác hoặc xoá bộ lọc dịch vụ</Text>
+            <Text style={styles.emptyTitle}>{t.discoverEmptyTitle}</Text>
+            <Text style={styles.emptySub}>{t.discoverEmptySub}</Text>
           </View>
         ) : (
           <View style={styles.venueList}>
@@ -189,11 +182,11 @@ export const MemberDiscoverScreen: React.FC = () => {
                   <View style={styles.venueFooter}>
                     <Text style={styles.venuePhone}>
                       <Ionicons name="call-outline" size={12} color={Colors.primary} />{' '}
-                      {merchant.phone || 'Đang cập nhật'}
+                      {merchant.phone || t.discoverPhoneUpdating}
                     </Text>
                     <View style={styles.scanChip}>
                       <Ionicons name="qr-code-outline" size={14} color={Colors.onPrimary} />
-                      <Text style={styles.scanChipText}>Thanh toán -10%</Text>
+                      <Text style={styles.scanChipText}>{t.discoverDiscount}</Text>
                     </View>
                   </View>
                 </View>

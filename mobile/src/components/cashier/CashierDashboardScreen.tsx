@@ -60,7 +60,7 @@ export const CashierDashboardScreen: React.FC = () => {
             </View>
             <View style={styles.scanHeroTextCol}>
               <Text style={styles.scanHeroTitle}>{t.createIntentBtn}</Text>
-              <Text style={styles.scanHeroSub}>Tạo yêu cầu thanh toán tại quầy</Text>
+              <Text style={styles.scanHeroSub}>{t.createIntentSubBtn}</Text>
             </View>
           </View>
           <Ionicons name="chevron-forward" size={20} color={Colors.primaryContainer} />
@@ -84,34 +84,29 @@ export const CashierDashboardScreen: React.FC = () => {
         {/* Stitch A01 Today KPI 2x2 Grid */}
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Hôm nay</Text>
-            <Text style={styles.timeMeta}>Cập nhật trực tiếp</Text>
+            <Text style={styles.sectionTitle}>{t.todaySectionTitle}</Text>
+            <Text style={styles.timeMeta}>{t.realtimeUpdate}</Text>
           </View>
 
           <View style={styles.kpiGrid}>
             <View style={styles.kpiRow}>
               <View style={styles.kpiCard}>
-                <Text style={styles.kpiLabel}>Giao dịch thành công</Text>
+                <Text style={styles.kpiLabel}>{t.successTxLabel}</Text>
                 <Text style={styles.kpiValue}>{txCount}</Text>
               </View>
               <View style={styles.kpiCard}>
-                <Text style={styles.kpiLabel}>Tổng thanh toán</Text>
-                <Text style={[styles.kpiValue, { color: Colors.primary }]}>
-                  {formatVND(totalRevenue)}
-                </Text>
+                <Text style={styles.kpiLabel}>{t.totalPaymentLabel}</Text>
+                <Text style={[styles.kpiValue, { color: Colors.primary }]}>{formatVND(totalRevenue)}</Text>
               </View>
             </View>
-
             <View style={styles.kpiRow}>
               <View style={styles.kpiCard}>
-                <Text style={styles.kpiLabel}>Phí nền tảng (5%)</Text>
+                <Text style={styles.kpiLabel}>{t.platformFeeLabel}</Text>
                 <Text style={styles.kpiValue}>{formatVND(platformFee)}</Text>
               </View>
               <View style={styles.kpiCard}>
-                <Text style={styles.kpiLabel}>Thực nhận ước tính</Text>
-                <Text style={[styles.kpiValue, { color: Colors.success }]}>
-                  {formatVND(estNetPayout)}
-                </Text>
+                <Text style={styles.kpiLabel}>{t.estNetLabel}</Text>
+                <Text style={[styles.kpiValue, { color: Colors.success }]}>{formatVND(estNetPayout)}</Text>
               </View>
             </View>
           </View>
@@ -120,7 +115,7 @@ export const CashierDashboardScreen: React.FC = () => {
         {/* Stitch A01 Today Transaction Feed */}
         <View style={styles.sectionBlock}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Giao dịch mới nhất</Text>
+            <Text style={styles.sectionTitle}>{t.latestTxTitle}</Text>
             <Text style={styles.seeAllLink}>{todayTransactions.length} GD</Text>
           </View>
 
@@ -141,7 +136,7 @@ export const CashierDashboardScreen: React.FC = () => {
                 <View style={styles.txRight}>
                   <Text style={styles.txAmount}>{formatVND(tx.amount)}</Text>
                   <View style={styles.txBadge}>
-                    <Text style={styles.txBadgeText}>Đã thanh toán</Text>
+                    <Text style={styles.txBadgeText}>{t.txStatusPaid}</Text>
                   </View>
                 </View>
               </View>

@@ -205,7 +205,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     await Storage.removeItem('auth_token');
     await Storage.removeItem('active_role');
     setScreenStack([{ screen: 'AUTH_LOGIN' }]);
-    showToast('Đã đăng xuất khỏi tài khoản', 'info');
+    showToast(translations[language].logoutSuccess, 'info');
   };
 
   return (

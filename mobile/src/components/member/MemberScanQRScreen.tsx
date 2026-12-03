@@ -67,7 +67,7 @@ export const MemberScanQRScreen: React.FC = () => {
   }, []);
 
   const handleSimulateScan = (venue: typeof sampleVenues[0]) => {
-    showToast(`Đã nhận diện mã QR: ${venue.name}`, 'success');
+    showToast(`${t.scanRecognized} ${venue.name}`, 'success');
     navigateTo('B10_CONFIRM_PAY', {
       venue,
       originalAmount: venue.amount,
@@ -79,24 +79,10 @@ export const MemberScanQRScreen: React.FC = () => {
 
   return (
     <SafeContainer backgroundColor={Colors.surfaceInverse} statusBarStyle="light">
-      <Header
-        title="Quét mã thanh toán"
-        showBack
-        onBack={goBack}
-        variant="dark"
+      <Header title={t.scanTitle} showBack onBack={goBack} variant="dark"
         rightAction={
-          <TouchableOpacity
-            onPress={() => {
-              setTorchOn(!torchOn);
-              showToast(torchOn ? 'Đã tắt đèn pin' : 'Đã bật đèn pin', 'info');
-            }}
-            style={[styles.torchIconBtn, torchOn && styles.torchIconBtnActive]}
-          >
-            <Ionicons
-              name={torchOn ? 'flash' : 'flash-outline'}
-              size={20}
-              color={torchOn ? Colors.onTertiary : Colors.onPrimary}
-            />
+          <TouchableOpacity onPress={() => { setTorchOn(!torchOn); showToast(torchOn ? t.torchOffToast : t.torchOnToast, 'info'); }} style={[styles.torchIconBtn, torchOn && styles.torchIconBtnActive]}>
+            <Ionicons name={torchOn ? 'flash' : 'flash-outline'} size={20} color={torchOn ? Colors.onTertiary : Colors.onPrimary} />
           </TouchableOpacity>
         }
       />
@@ -117,7 +103,7 @@ export const MemberScanQRScreen: React.FC = () => {
             <Ionicons name="qr-code-outline" size={56} color="rgba(220, 239, 233, 0.25)" />
           </View>
 
-          <Text style={styles.scanHeadline}>Đưa mã QR của cơ sở vào khung hình</Text>
+          <Text style={styles.scanHeadline}>{t.scanHeadline}</Text>
           <Text style={styles.scanSub}>{t.scanHint}</Text>
         </View>
 
@@ -162,12 +148,9 @@ export const MemberScanQRScreen: React.FC = () => {
             style={styles.switchMyQrBtn}
           >
             <Ionicons name="qr-code-outline" size={20} color={Colors.onPrimary} />
-            <Text style={styles.switchMyQrText}>Chuyển sang Mã thanh toán của tôi</Text>
+            <Text style={styles.switchMyQrText}>{t.switchToMyQrBtn}</Text>
           </TouchableOpacity>
-
-          <Text style={styles.securityCaption}>
-            Hệ thống chỉ trừ tiền sau khi bạn xem chi tiết và xác nhận bằng PIN
-          </Text>
+          <Text style={styles.securityCaption}>{t.scanSecurityCaption}</Text>
         </View>
       </ScrollView>
     </SafeContainer>

@@ -29,11 +29,8 @@ export const CashierCounterQRModal: React.FC = () => {
 
   return (
     <SafeContainer>
-      <Header title={t.counterQrTitle} showBack onBack={goBack} rightBadge="ĐỐI TÁC" />
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <Header title={t.counterQrTitle} showBack onBack={goBack} rightBadge={t.partnerBadge} />
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.subtitle}>{t.counterQrSubtitle}</Text>
 
         {/* Counter Standee Card (Stitch Dark Emerald & Gold border) */}
@@ -59,20 +56,13 @@ export const CashierCounterQRModal: React.FC = () => {
             />
           </View>
 
-          <Text style={styles.qrHint}>
-            Khách quét mã bằng App Hội Viên để được áp dụng giảm 10% ngay
-          </Text>
+          <Text style={styles.qrHint}>{t.counterQrHint}</Text>
         </Card>
 
         {/* Table Selector Card */}
         <Card variant="flat" style={styles.tableSelectorCard}>
           <Text style={styles.selectorLabel}>{t.tableRoomLabel}</Text>
-          <Input
-            placeholder={t.tableRoomPlaceholder}
-            value={tableName}
-            onChangeText={handleUpdateTable}
-            leftIcon={<Ionicons name="pricetag-outline" size={20} color={Colors.textSecondary} />}
-          />
+          <Input placeholder={t.tableRoomPlaceholder} value={tableName} onChangeText={handleUpdateTable} leftIcon={<Ionicons name="pricetag-outline" size={20} color={Colors.textSecondary} />} />
 
           <View style={styles.presetButtonsRow}>
             {['Bàn 01', 'Bàn 08', 'Bàn 12', 'VIP 01', 'VIP 03'].map((preset) => (
@@ -98,14 +88,7 @@ export const CashierCounterQRModal: React.FC = () => {
         </Card>
 
         {/* Copy QR Token Button */}
-        <Button
-          title="Sao Chép Mã QR Chuẩn"
-          onPress={handleCopyToken}
-          variant="outline"
-          size="md"
-          style={styles.copyBtn}
-          icon={<Ionicons name="copy-outline" size={16} color={Colors.primary} />}
-        />
+        <Button title={t.copyQrTokenBtn} onPress={handleCopyToken} variant="outline" size="md" style={styles.copyBtn} icon={<Ionicons name="copy-outline" size={16} color={Colors.primary} />} />
       </ScrollView>
     </SafeContainer>
   );

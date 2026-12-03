@@ -54,7 +54,7 @@ export const MemberTopupModal: React.FC = () => {
   const handleCreateOrder = async () => {
     const amount = getSelectedAmount();
     if (amount < 50000) {
-      showToast('Số tiền nạp tối thiểu là 50.000 đ', 'error');
+      showToast(t.topupMinNotice, 'error');
       return;
     }
 
@@ -65,7 +65,7 @@ export const MemberTopupModal: React.FC = () => {
       setIsQrModalVisible(true);
       setIsListening(true);
     } catch (err: any) {
-      showToast(err.message || 'Lỗi tạo lệnh nạp tiền', 'error');
+      showToast(err.message || t.topupErrorCreate, 'error');
     } finally {
       setIsLoadingOrder(false);
     }
@@ -110,7 +110,7 @@ export const MemberTopupModal: React.FC = () => {
               <Ionicons name="wallet-outline" size={20} color={Colors.primary} />
             </View>
             <View>
-              <Text style={styles.balanceHint}>Số dư khả dụng hiện tại</Text>
+              <Text style={styles.balanceHint}>{t.currentBalanceLabelTopup}</Text>
               <Text style={styles.balanceValue}>{formatVND(wallet?.balance ?? 2450000)}</Text>
             </View>
           </View>
@@ -144,7 +144,7 @@ export const MemberTopupModal: React.FC = () => {
                       </Text>
                       {isPopular && (
                         <View style={styles.popularPill}>
-                          <Text style={styles.popularPillText}>Phổ biến</Text>
+                          <Text style={styles.popularPillText}>{t.popularLabel}</Text>
                         </View>
                       )}
                     </View>
@@ -186,21 +186,13 @@ export const MemberTopupModal: React.FC = () => {
         {/* Transparency Note (Stitch B02) */}
         <View style={styles.securityNote}>
           <Ionicons name="shield-checkmark-outline" size={20} color={Colors.primary} />
-          <Text style={styles.securityNoteText}>
-            Tiền ưu đãi được hạch toán tách biệt với số dư tiền nạp. Số dư ví chỉ được cập nhật sau khi cổng SePay xác nhận thành công.
-          </Text>
+          <Text style={styles.securityNoteText}>{t.topupSecurityNote}</Text>
         </View>
       </ScrollView>
 
       {/* Sticky Bottom CTA Footer (Stitch B02) */}
       <View style={styles.stickyFooter}>
-        <Button
-          title={`Tiếp tục thanh toán · ${formatVND(getSelectedAmount())}`}
-          onPress={handleCreateOrder}
-          loading={isLoadingOrder}
-          variant="primary"
-          size="lg"
-        />
+        <Button title={`${t.topupContinueBtn} · ${formatVND(getSelectedAmount())}`} onPress={handleCreateOrder} loading={isLoadingOrder} variant="primary" size="lg" />
       </View>
 
       {/* VietQR SePay Modal */}
