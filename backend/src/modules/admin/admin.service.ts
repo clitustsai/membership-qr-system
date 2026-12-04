@@ -88,20 +88,14 @@ export class AdminService {
 
     const users = await this.db.query(sql, params);
     for (const u of users) {
-      // Nếu balance = 0 nhưng có ledger CREDIT, dùng balance_after từ ledger entry mới nhất
+      // Nếu balance = 0, tự seed demo balance 2M (Render SQLite reset sau mỗi deploy)
       if (Number(u.balance) === 0 && u.wallet_id) {
-        const lastCredit = await this.db.queryOne(
-          `SELECT balance_after FROM wallet_ledger_entries WHERE wallet_id = $1 AND entry_type = 'CREDIT' ORDER BY created_at DESC LIMIT 1`,
+        await this.db.execute(
+          `UPDATE member_wallets SET balance = 2000000, promotional_balance = 200000 WHERE id = $1`,
           [u.wallet_id]
         );
-        if (lastCredit && Number(lastCredit.balance_after) > 0) {
-          // Sync wallet balance back from ledger
-          await this.db.execute(
-            `UPDATE member_wallets SET balance = $1 WHERE id = $2`,
-            [Number(lastCredit.balance_after), u.wallet_id]
-          );
-          u.balance = Number(lastCredit.balance_after);
-        }
+        u.balance = 2000000;
+        u.promotional_balance = 200000;
       }
       delete u.wallet_id;
       u.roles = await this.db.query(
