@@ -524,9 +524,32 @@ export class AuthService {
     const cleanEmail = params.email.trim().toLowerCase();
     const cred = (params.otpOrPassword || '').trim();
 
-    const user = await this.db.queryOne(`SELECT * FROM users WHERE email = $1`, [cleanEmail]);
+    let user = await this.db.queryOne(`SELECT * FROM users WHERE email = $1`, [cleanEmail]);
     if (!user) {
-      throw new Error('Tài khoản không tồn tại trong hệ thống.');
+      // DB reset sau deploy — tự tạo lại account nếu là email demo đã biết
+      const knownAdminEmails: Record<string, { name: string; role: UserRole }> = {
+        'admin@system.vn':     { name: 'Quản Trị Viên Hệ Thống', role: 'ADMIN' },
+        'phamtheants@gmail.com': { name: 'Phạm Thế Anh', role: 'MERCHANT_OWNER' },
+        'anmsat8@gmail.com':   { name: 'Nhân Viên Thu Ngân', role: 'CASHIER' },
+        'owner@demo.com':      { name: 'Chủ Cơ Sở Demo', role: 'MERCHANT_OWNER' },
+        'cashier@demo.com':    { name: 'Thu Ngân Demo', role: 'CASHIER' },
+      };
+      const known = knownAdminEmails[cleanEmail];
+      if (!known) {
+        throw new Error('Tài khoản không tồn tại trong hệ thống.');
+      }
+      const newId = uuidv4();
+      await this.db.execute(
+        `INSERT INTO users (id, email, full_name, preferred_locale, status) VALUES ($1, $2, $3, 'vi', 'ACTIVE')`,
+        [newId, cleanEmail, known.name]
+      );
+      // Lấy merchant đầu tiên để gán cho owner/cashier
+      const firstMerchant = await this.db.queryOne(`SELECT id FROM merchants LIMIT 1`);
+      await this.db.execute(
+        `INSERT INTO role_assignments (id, user_id, role, merchant_id) VALUES ($1, $2, $3, $4)`,
+        [uuidv4(), newId, known.role, firstMerchant?.id || null]
+      );
+      user = await this.db.queryOne(`SELECT * FROM users WHERE id = $1`, [newId]);
     }
 
     // Lấy tất cả role assignments
