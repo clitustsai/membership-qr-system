@@ -80,7 +80,7 @@
             <span class="material-symbols-outlined text-sm">lock</span>
             <span data-i18n="securityNoticeTitle">Bảo mật phân quyền nội bộ</span>
           </div>
-          <div data-i18n="securityNoticeDesc">Dùng chung một đường dẫn — giao diện tự động thay đổi theo vai trò sau khi đăng nhập.<br>Mật khẩu demo: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong></div>
+          <div data-i18n="securityNoticeDesc" data-i18n-html>Dùng chung một đường dẫn — giao diện tự động thay đổi theo vai trò sau khi đăng nhập.<br>Mật khẩu demo: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong></div>
         </div>
 
         <form id="login-form" class="space-y-4">
@@ -166,7 +166,7 @@
         <span class="material-symbols-outlined text-sm">dashboard</span> <span data-i18n="tabDashboard">Tổng quan</span>
       </button>
       <button onclick="switchTab('platform-fund')" id="tab-platform-fund" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">account_balance_wallet</span> <span>Quỹ Nền Tảng</span>
+        <span class="material-symbols-outlined text-sm">account_balance_wallet</span> <span data-i18n="tabPlatformFund">Quỹ Nền Tảng</span>
       </button>
       <button onclick="switchTab('roles')" id="tab-roles" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">manage_accounts</span> <span data-i18n="tabRoles">Quản lý Phân quyền</span>
@@ -181,19 +181,19 @@
         <span class="material-symbols-outlined text-sm">fact_check</span> <span data-i18n="tabReconciliation">Đối soát & Phê duyệt</span>
       </button>
       <button onclick="switchTab('merchant-stats')" id="tab-merchant-stats" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">store</span> <span>Doanh thu Cơ sở</span>
+        <span class="material-symbols-outlined text-sm">store</span> <span data-i18n="tabMerchantStats">Doanh thu Cơ sở</span>
       </button>
       <button onclick="switchTab('withdraw')" id="tab-withdraw" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
-        <span class="material-symbols-outlined text-sm">account_balance</span> <span>Rút tiền Đối tác</span>
+        <span class="material-symbols-outlined text-sm">account_balance</span> <span data-i18n="tabWithdraw">Rút tiền Đối tác</span>
       </button>
       <button onclick="switchTab('owner-cashiers')" id="tab-owner-cashiers" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap" style="display:none">
-        <span class="material-symbols-outlined text-sm">badge</span> <span>Nhân viên Thu ngân</span>
+        <span class="material-symbols-outlined text-sm">badge</span> <span data-i18n="tabOwnerCashiers">Nhân viên Thu ngân</span>
       </button>
       <button onclick="switchTab('cashier-qr')" id="tab-cashier-qr" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap" style="display:none">
-        <span class="material-symbols-outlined text-sm">qr_code_2</span> <span>Tạo mã QR thu tiền</span>
+        <span class="material-symbols-outlined text-sm">qr_code_2</span> <span data-i18n="tabCashierQr">Tạo mã QR thu tiền</span>
       </button>
       <button onclick="switchTab('cashier-history')" id="tab-cashier-history" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap" style="display:none">
-        <span class="material-symbols-outlined text-sm">receipt_long</span> <span>Lịch sử ca làm việc</span>
+        <span class="material-symbols-outlined text-sm">receipt_long</span> <span data-i18n="tabCashierHistory">Lịch sử ca làm việc</span>
       </button>
       <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-btn px-4 py-3 border-b-2 border-transparent text-text-secondary hover:text-text-primary flex items-center gap-1.5 whitespace-nowrap">
         <span class="material-symbols-outlined text-sm">account_balance_wallet</span> <span data-i18n="tabLedger">Sổ cái Tài chính</span>
@@ -207,31 +207,31 @@
     <!-- TAB: PLATFORM FUND (Admin only) -->
     <section id="pane-platform-fund" class="hidden space-y-6">
       <div>
-        <h2 class="text-base font-bold text-text-primary">Quỹ Nền Tảng & Lãi Ròng</h2>
-        <p class="text-xs text-text-secondary">Dòng tiền thực tế, hoa hồng nền tảng và rút lợi nhuận</p>
+        <h2 data-i18n="fundHeading" class="text-base font-bold text-text-primary">Quỹ Nền Tảng & Lãi Ròng</h2>
+        <p data-i18n="fundSub" class="text-xs text-text-secondary">Dòng tiền thực tế, hoa hồng nền tảng và rút lợi nhuận</p>
       </div>
 
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-surface p-5 rounded-2xl border-2 border-primary shadow-xs">
-          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Quỹ Tiền Mặt</div>
+          <div data-i18n="fundCashLabel" class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Quỹ Tiền Mặt</div>
           <div id="fund-cash" class="text-2xl font-extrabold text-primary tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Tổng khách đã nạp vào ví</div>
+          <div data-i18n="fundCashSub" class="text-xs text-text-secondary mt-1">Tổng khách đã nạp vào ví</div>
         </div>
         <div class="bg-surface p-5 rounded-2xl border border-warning/40 shadow-xs">
-          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Nghĩa Vụ Đối Tác</div>
+          <div data-i18n="fundPendingLabel" class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Nghĩa Vụ Đối Tác</div>
           <div id="fund-pending" class="text-2xl font-extrabold text-warning tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Phần 70% chưa giải ngân</div>
+          <div data-i18n="fundPendingSub" class="text-xs text-text-secondary mt-1">Phần 70% chưa giải ngân</div>
         </div>
         <div class="bg-surface p-5 rounded-2xl border border-success/40 shadow-xs">
-          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Hoa Hồng (30%)</div>
+          <div data-i18n="fundCommissionLabel" class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Hoa Hồng (30%)</div>
           <div id="fund-commission" class="text-2xl font-extrabold text-success tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Thu từ giao dịch thanh toán</div>
+          <div data-i18n="fundCommissionSub" class="text-xs text-text-secondary mt-1">Thu từ giao dịch thanh toán</div>
         </div>
         <div id="fund-net-card" class="bg-surface p-5 rounded-2xl border-2 border-success shadow-xs">
-          <div class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Lãi Ròng Khả Dụng</div>
+          <div data-i18n="fundNetLabel" class="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">Lãi Ròng Khả Dụng</div>
           <div id="fund-net" class="text-2xl font-extrabold text-success tabular-nums">0 đ</div>
-          <div class="text-xs text-text-secondary mt-1">Hoa hồng - Tiền thưởng - Đã rút</div>
+          <div data-i18n="fundNetSub" class="text-xs text-text-secondary mt-1">Hoa hồng - Tiền thưởng - Đã rút</div>
         </div>
       </div>
 
@@ -239,35 +239,35 @@
       <div id="fund-alert" class="hidden p-4 bg-error-container border border-error/30 rounded-2xl flex items-start gap-3">
         <span class="material-symbols-outlined text-error text-2xl">warning</span>
         <div>
-          <div class="text-sm font-bold text-error">⚠️ Quỹ tiền mặt thấp hơn nghĩa vụ đối tác!</div>
-          <div class="text-xs text-error/80 mt-0.5">Cần kiểm tra lại dòng tiền trước khi giải ngân thêm.</div>
+          <div data-i18n="fundAlertTitle" class="text-sm font-bold text-error">⚠️ Quỹ tiền mặt thấp hơn nghĩa vụ đối tác!</div>
+          <div data-i18n="fundAlertDesc" class="text-xs text-error/80 mt-0.5">Cần kiểm tra lại dòng tiền trước khi giải ngân thêm.</div>
         </div>
       </div>
 
       <!-- Rút lãi Admin -->
       <div class="max-w-md bg-surface rounded-2xl border-2 border-success/30 shadow-xs p-5 space-y-4">
-        <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider border-b border-border pb-3 flex items-center gap-1.5">
+        <h3 data-i18n="fundWithdrawTitle" class="text-xs font-bold text-text-primary uppercase tracking-wider border-b border-border pb-3 flex items-center gap-1.5">
           <span class="material-symbols-outlined text-sm text-success">output</span> Rút Lợi Nhuận Nền Tảng
         </h3>
         <div class="p-3 bg-success-container rounded-xl text-xs">
-          <div class="text-text-secondary">Lãi ròng khả dụng:</div>
+          <div data-i18n="fundAvailableLabel" class="text-text-secondary">Lãi ròng khả dụng:</div>
           <div id="profit-available" class="text-xl font-extrabold text-success tabular-nums mt-0.5">0 đ</div>
         </div>
         <div class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold mb-1">Tên ngân hàng</label>
+            <label data-i18n="bankNameLabel" class="block font-semibold mb-1">Tên ngân hàng</label>
             <input type="text" id="profit-bank-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Vietcombank, MB Bank">
           </div>
           <div>
-            <label class="block font-semibold mb-1">Số tài khoản</label>
+            <label data-i18n="bankAccLabel" class="block font-semibold mb-1">Số tài khoản</label>
             <input type="text" id="profit-bank-acc" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: 1234567890">
           </div>
           <div>
-            <label class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
+            <label data-i18n="withdrawAmountLabel" class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
             <input type="number" id="profit-amount" class="w-full px-3 py-2 border border-border rounded-lg tabular-nums" step="100000">
           </div>
           <button onclick="submitProfitWithdraw()" class="w-full py-2.5 bg-success hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow">
-            <span class="material-symbols-outlined text-sm">output</span> Tạo lệnh rút lãi
+            <span class="material-symbols-outlined text-sm">output</span> <span data-i18n="submitWithdrawBtn">Tạo lệnh rút lãi</span>
           </button>
         </div>
       </div>
@@ -591,8 +591,8 @@
     <!-- TAB 7: MERCHANT STATS -->
     <section id="pane-merchant-stats" class="hidden space-y-6">
       <div>
-        <h2 class="text-base font-bold text-text-primary">Thống kê Doanh thu & Rút tiền</h2>
-        <p class="text-xs text-text-secondary">Doanh thu, phí hoa hồng và gửi yêu cầu rút tiền về ngân hàng</p>
+        <h2 data-i18n="merchantStatsHeading" class="text-base font-bold text-text-primary">Thống kê Doanh thu & Rút tiền</h2>
+        <p data-i18n="merchantStatsSub" class="text-xs text-text-secondary">Doanh thu, phí hoa hồng và gửi yêu cầu rút tiền về ngân hàng</p>
       </div>
       <div id="merchant-stats-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
       <div class="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
@@ -600,14 +600,14 @@
           <table class="w-full text-xs text-left">
             <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
               <tr>
-                <th class="py-3 px-4">Cơ sở</th>
-                <th class="py-3 px-4">Số GD</th>
-                <th class="py-3 px-4">Tổng hóa đơn gốc</th>
-                <th class="py-3 px-4">Phí nền tảng (30%)</th>
-                <th class="py-3 px-4">Thực nhận (70%)</th>
-                <th class="py-3 px-4">Đã giải ngân</th>
-                <th class="py-3 px-4 text-warning font-bold">Còn chờ rút</th>
-                <th class="py-3 px-4 text-right">Thao tác</th>
+                <th data-i18n="thVenue" class="py-3 px-4">Cơ sở</th>
+                <th data-i18n="thTxCount" class="py-3 px-4">Số GD</th>
+                <th data-i18n="thGrossInvoice" class="py-3 px-4">Tổng hóa đơn gốc</th>
+                <th data-i18n="thPlatformFee30" class="py-3 px-4">Phí nền tảng (30%)</th>
+                <th data-i18n="thNetReceive70" class="py-3 px-4">Thực nhận (70%)</th>
+                <th data-i18n="thDisbursed" class="py-3 px-4">Đã giải ngân</th>
+                <th data-i18n="thPendingPayout" class="py-3 px-4 text-warning font-bold">Còn chờ rút</th>
+                <th data-i18n="thActions" class="py-3 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody id="merchant-stats-tbody" class="divide-y divide-border"></tbody>
@@ -619,34 +619,34 @@
       <div id="withdraw-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
         <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl border border-border space-y-4">
           <div class="flex items-center justify-between border-b border-border pb-3">
-            <h3 class="text-sm font-bold text-text-primary">Gửi Yêu cầu Rút tiền</h3>
+            <h3 data-i18n="withdrawModalTitle" class="text-sm font-bold text-text-primary">Gửi Yêu cầu Rút tiền</h3>
             <button onclick="closeWithdrawModal()" class="text-text-secondary hover:text-text-primary"><span class="material-symbols-outlined">close</span></button>
           </div>
           <div class="text-xs space-y-3">
             <div id="withdraw-merchant-info" class="p-3 bg-surface-muted rounded-xl">
               <div id="withdraw-merchant-name" class="font-bold text-text-primary text-sm"></div>
-              <div class="text-text-secondary mt-0.5">Số tiền có thể rút: <span id="withdraw-available" class="font-bold text-primary tabular-nums"></span></div>
+              <div class="text-text-secondary mt-0.5"><span data-i18n="withdrawAvailableLabel"></span>Số tiền có thể rút:</span> <span id="withdraw-available" class="font-bold text-primary tabular-nums"></span></div>
             </div>
             <div>
-              <label class="block font-semibold mb-1">Tên ngân hàng</label>
+              <label data-i18n="bankNameLabel" class="block font-semibold mb-1">Tên ngân hàng</label>
               <input type="text" id="withdraw-bank-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: Vietcombank, MB Bank...">
             </div>
             <div>
-              <label class="block font-semibold mb-1">Số tài khoản</label>
+              <label data-i18n="bankAccLabel" class="block font-semibold mb-1">Số tài khoản</label>
               <input type="text" id="withdraw-bank-acc" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="VD: 1234567890">
             </div>
             <div>
-              <label class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
+              <label data-i18n="withdrawAmountLabel" class="block font-semibold mb-1">Số tiền muốn rút (VND)</label>
               <input type="number" id="withdraw-amount-input" class="w-full px-3 py-2 border border-border rounded-lg tabular-nums" step="100000">
             </div>
             <div class="p-3 bg-warning-container rounded-xl text-warning text-[11px]">
               <span class="material-symbols-outlined text-sm align-middle">info</span>
-              Yêu cầu sẽ được Admin xem xét và chuyển khoản trong 1-2 ngày làm việc.
+              <span data-i18n="withdrawNotice">Yêu cầu sẽ được Admin xem xét và chuyển khoản trong 1-2 ngày làm việc.</span>
             </div>
             <div class="flex gap-2 pt-1">
-              <button onclick="closeWithdrawModal()" class="flex-1 py-2.5 border border-border rounded-xl font-semibold hover:bg-surface-muted">Huỷ</button>
+              <button onclick="closeWithdrawModal()" data-i18n="cancelBtn" class="flex-1 py-2.5 border border-border rounded-xl font-semibold hover:bg-surface-muted">Huỷ</button>
               <button onclick="submitWithdrawRequest()" class="flex-1 py-2.5 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover flex items-center justify-center gap-1">
-                <span class="material-symbols-outlined text-sm">account_balance</span> Gửi yêu cầu
+                <span class="material-symbols-outlined text-sm">account_balance</span> <span data-i18n="submitRequestBtn">Gửi yêu cầu</span>
               </button>
             </div>
           </div>
@@ -658,11 +658,11 @@
     <section id="pane-withdraw" class="hidden space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-text-primary">Yêu cầu Rút tiền Đối tác</h2>
-          <p class="text-xs text-text-secondary">Duyệt giải ngân số tiền thực nhận sau khi trừ hoa hồng nền tảng</p>
+          <h2 data-i18n="withdrawReqHeading" class="text-base font-bold text-text-primary">Yêu cầu Rút tiền Đối tác</h2>
+          <p data-i18n="withdrawReqSub" class="text-xs text-text-secondary">Duyệt giải ngân số tiền thực nhận sau khi trừ hoa hồng nền tảng</p>
         </div>
         <button onclick="loadWithdrawRequests()" class="px-4 py-2 bg-surface border border-border text-xs font-semibold rounded-xl hover:bg-surface-muted flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm">refresh</span> Làm mới
+          <span class="material-symbols-outlined text-sm">refresh</span> <span data-i18n="refreshBtn">Làm mới</span>
         </button>
       </div>
       <div class="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
@@ -670,13 +670,13 @@
           <table class="w-full text-xs text-left">
             <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
               <tr>
-                <th class="py-3 px-4">Mã yêu cầu</th>
-                <th class="py-3 px-4">Cơ sở</th>
-                <th class="py-3 px-4">Số tiền giải ngân</th>
-                <th class="py-3 px-4">Ngân hàng / STK</th>
-                <th class="py-3 px-4">Thời gian</th>
-                <th class="py-3 px-4">Trạng thái</th>
-                <th class="py-3 px-4 text-right">Thao tác</th>
+                <th data-i18n="thWithdrawCode" class="py-3 px-4">Mã yêu cầu</th>
+                <th data-i18n="thVenue" class="py-3 px-4">Cơ sở</th>
+                <th data-i18n="thWithdrawAmount" class="py-3 px-4">Số tiền giải ngân</th>
+                <th data-i18n="thBankInfo" class="py-3 px-4">Ngân hàng / STK</th>
+                <th data-i18n="thTime" class="py-3 px-4">Thời gian</th>
+                <th data-i18n="thStatus" class="py-3 px-4">Trạng thái</th>
+                <th data-i18n="thActions" class="py-3 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody id="withdraw-tbody" class="divide-y divide-border"></tbody>
@@ -689,21 +689,21 @@
     <section id="pane-owner-cashiers" class="hidden space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-text-primary">Quản lý Nhân viên Thu ngân</h2>
+          <h2 data-i18n="ownerCashiersHeading" class="text-base font-bold text-text-primary">Quản lý Nhân viên Thu ngân</h2>
           <p id="owner-cashier-sub" class="text-xs text-text-secondary">Thêm và quản lý nhân viên thu ngân tại cơ sở của bạn</p>
         </div>
         <button onclick="openCreateCashierModal()" class="px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow">
-          <span class="material-symbols-outlined text-sm">person_add</span> Thêm Thu ngân
+          <span class="material-symbols-outlined text-sm">person_add</span> <span data-i18n="addCashierBtn"></span>Thêm Thu ngân</span>
         </button>
       </div>
       <div class="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
         <table class="w-full text-xs text-left">
           <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
             <tr>
-              <th class="py-3 px-4">Họ tên</th>
-              <th class="py-3 px-4">Email / SĐT</th>
-              <th class="py-3 px-4">Chi nhánh</th>
-              <th class="py-3 px-4">Trạng thái</th>
+              <th data-i18n="thFullName" class="py-3 px-4">Họ tên</th>
+              <th data-i18n="thContact" class="py-3 px-4">Email / SĐT</th>
+              <th data-i18n="thBranch" class="py-3 px-4">Chi nhánh</th>
+              <th data-i18n="thStatus" class="py-3 px-4">Trạng thái</th>
             </tr>
           </thead>
           <tbody id="owner-cashiers-tbody" class="divide-y divide-border"></tbody>
@@ -714,45 +714,45 @@
     <!-- TAB: CASHIER QR (Thu ngân tạo QR) -->
     <section id="pane-cashier-qr" class="hidden space-y-6">
       <div>
-        <h2 class="text-base font-bold text-text-primary">Tạo mã QR Thu tiền</h2>
-        <p class="text-xs text-text-secondary">Nhập số tiền hóa đơn → tạo QR → khách quét thanh toán bằng ví hội viên</p>
+        <h2 data-i18n="cashierQrHeading" class="text-base font-bold text-text-primary">Tạo mã QR Thu tiền</h2>
+        <p data-i18n="cashierQrSub" class="text-xs text-text-secondary">Nhập số tiền hóa đơn → tạo QR → khách quét thanh toán bằng ví hội viên</p>
       </div>
       <div class="max-w-md mx-auto bg-surface rounded-2xl border border-border shadow-xs p-6 space-y-5">
         <div>
-          <label class="block text-xs font-semibold text-text-primary mb-1.5">Số tiền hóa đơn (VND)</label>
+          <label data-i18n="qrBillLabel" class="block text-xs font-semibold text-text-primary mb-1.5">Số tiền hóa đơn (VND)</label>
           <input type="number" id="qr-bill-amount" value="500000" step="50000" min="10000"
             class="w-full px-4 py-3 text-lg font-bold border-2 border-border rounded-xl focus:outline-none focus:border-primary tabular-nums text-center"
             oninput="updateQRPreview()">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-text-primary mb-1.5">Số bàn / Ghi chú (tùy chọn)</label>
+          <label data-i18n="qrTableLabel" class="block text-xs font-semibold text-text-primary mb-1.5">Số bàn / Ghi chú (tùy chọn)</label>
           <input type="text" id="qr-table-name" placeholder="VD: Bàn 05, Phòng KTV 02..."
             class="w-full px-3 py-2 text-sm border border-border rounded-xl focus:outline-none focus:border-primary">
         </div>
         <div id="qr-preview-box" class="bg-surface-muted rounded-2xl p-4 space-y-2 text-xs border border-border">
           <div class="flex justify-between">
-            <span class="text-text-secondary">Hóa đơn gốc:</span>
+            <span class="text-text-secondary" data-i18n="qrGrossLabel">Hóa đơn gốc:</span>
             <span id="qr-gross" class="font-bold tabular-nums">500,000 đ</span>
           </div>
           <div class="flex justify-between text-success">
-            <span>Chiết khấu hội viên (10%):</span>
+            <span data-i18n="qrDiscountLabel">Chiết khấu hội viên (10%):</span>
             <span id="qr-discount" class="font-bold tabular-nums">-50,000 đ</span>
           </div>
           <div class="flex justify-between border-t border-border pt-2 text-primary font-extrabold">
-            <span>Khách thực trả:</span>
+            <span data-i18n="qrPayableLabel">Khách thực trả:</span>
             <span id="qr-payable" class="tabular-nums text-base">450,000 đ</span>
           </div>
         </div>
         <button onclick="generateCashierQR()" class="w-full py-3 bg-primary hover:bg-primary-hover text-white font-bold rounded-xl shadow flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined">qr_code_2</span> Tạo mã QR Thu tiền
+          <span class="material-symbols-outlined">qr_code_2</span> <span data-i18n="generateQrBtn"></span>Tạo mã QR Thu tiền</span>
         </button>
         <div id="cashier-qr-result" class="hidden text-center space-y-3">
           <div class="p-4 bg-success-container rounded-xl border border-success/30">
-            <div class="text-success font-bold text-sm mb-1">✅ Đã tạo yêu cầu thanh toán</div>
+            <div data-i18n="qrCreatedSuccess" class="text-success font-bold text-sm mb-1">✅ Đã tạo yêu cầu thanh toán</div>
             <div id="cashier-qr-code" class="font-mono font-bold text-primary text-lg"></div>
             <div id="cashier-qr-amount" class="text-xs text-text-secondary mt-1"></div>
           </div>
-          <p class="text-xs text-text-secondary">Khách mở App → Quét mã → Xác nhận thanh toán</p>
+          <p data-i18n="qrScanInstruction" class="text-xs text-text-secondary">Khách mở App → Quét mã → Xác nhận thanh toán</p>
         </div>
       </div>
     </section>
@@ -761,11 +761,11 @@
     <section id="pane-cashier-history" class="hidden space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-text-primary">Lịch sử Giao dịch trong Ca</h2>
-          <p class="text-xs text-text-secondary">Danh sách giao dịch thu ngân hôm nay tại quầy của bạn</p>
+          <h2 data-i18n="cashierHistoryHeading" class="text-base font-bold text-text-primary">Lịch sử Giao dịch trong Ca</h2>
+          <p data-i18n="cashierHistorySub" class="text-xs text-text-secondary">Danh sách giao dịch thu ngân hôm nay tại quầy của bạn</p>
         </div>
         <button onclick="loadCashierHistory()" class="px-3 py-2 border border-border rounded-xl text-xs font-semibold hover:bg-surface-muted flex items-center gap-1">
-          <span class="material-symbols-outlined text-sm">refresh</span> Làm mới
+          <span class="material-symbols-outlined text-sm">refresh</span> <span data-i18n="refreshBtn">Làm mới</span>
         </button>
       </div>
       <div id="cashier-shift-summary" class="grid grid-cols-3 gap-4"></div>
@@ -774,13 +774,13 @@
           <table class="w-full text-xs text-left">
             <thead class="bg-surface-muted text-text-secondary uppercase text-[10px] tracking-wider border-b border-border">
               <tr>
-                <th class="py-3 px-4">Thời gian</th>
-                <th class="py-3 px-4">Mã GD</th>
-                <th class="py-3 px-4">Hội viên</th>
-                <th class="py-3 px-4">Hóa đơn gốc</th>
-                <th class="py-3 px-4">Chiết khấu</th>
-                <th class="py-3 px-4">Thực thu</th>
-                <th class="py-3 px-4">Trạng thái</th>
+                <th data-i18n="thTime" class="py-3 px-4">Thời gian</th>
+                <th data-i18n="thTxCode" class="py-3 px-4">Mã GD</th>
+                <th data-i18n="thMember" class="py-3 px-4">Hội viên</th>
+                <th data-i18n="thGrossInvoice" class="py-3 px-4">Hóa đơn gốc</th>
+                <th data-i18n="thDiscount" class="py-3 px-4">Chiết khấu</th>
+                <th data-i18n="thActualCollected" class="py-3 px-4">Thực thu</th>
+                <th data-i18n="thStatus" class="py-3 px-4">Trạng thái</th>
               </tr>
             </thead>
             <tbody id="cashier-history-tbody" class="divide-y divide-border"></tbody>
@@ -861,11 +861,11 @@
             <input type="text" id="new-user-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Nguyễn Văn A">
           </div>
           <div>
-            <label class="block font-semibold mb-1">Email</label>
+            <label class="block font-semibold mb-1" data-i18n="emailLabel">Email</label>
             <input type="email" id="new-user-email" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="staff@domain.vn">
           </div>
           <div>
-            <label class="block font-semibold mb-1">SĐT</label>
+            <label class="block font-semibold mb-1" data-i18n="phoneLabel">SĐT</label>
             <input type="text" id="new-user-phone" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="0901234567">
           </div>
         </div>
@@ -908,29 +908,29 @@
   <div id="modal-cashier" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl border border-border space-y-4">
       <div class="flex items-center justify-between border-b border-border pb-3">
-        <h3 class="text-sm font-bold text-text-primary">Thêm Nhân viên Thu ngân</h3>
+        <h3 data-i18n="addCashierModalTitle" class="text-sm font-bold text-text-primary">Thêm Nhân viên Thu ngân</h3>
         <button onclick="closeCashierModal()" class="text-text-secondary hover:text-text-primary"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div class="text-xs space-y-3">
         <div>
-          <label class="block font-semibold mb-1">Họ tên nhân viên</label>
+          <label data-i18n="staffNameLabel" class="block font-semibold mb-1">Họ tên nhân viên</label>
           <input type="text" id="cashier-name" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Nguyễn Thị B">
         </div>
         <div>
-          <label class="block font-semibold mb-1">Email</label>
+          <label data-i18n="emailLabel" class="block font-semibold mb-1">Email</label>
           <input type="email" id="cashier-email" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="cashier@gmail.com">
         </div>
         <div>
-          <label class="block font-semibold mb-1">Số điện thoại</label>
+          <label data-i18n="phoneLabel" class="block font-semibold mb-1">Số điện thoại</label>
           <input type="text" id="cashier-phone" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="0901234567">
         </div>
         <div class="p-3 bg-info-container rounded-xl text-info text-[11px]">
           <span class="material-symbols-outlined text-sm align-middle">info</span>
-          Nhân viên sẽ dùng email này đăng nhập vào Portal với mật khẩu: <strong>cashier123</strong>
+          <span data-i18n="cashierDefaultPassNotice"></span>Nhân viên sẽ dùng email này đăng nhập vào Portal với mật khẩu: <strong>cashier123</strong></span>
         </div>
         <div class="flex gap-2 pt-1">
-          <button onclick="closeCashierModal()" class="flex-1 py-2 border border-border rounded-xl font-semibold hover:bg-surface-muted">Huỷ</button>
-          <button onclick="createCashierStaff()" class="flex-1 py-2 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover">Tạo tài khoản</button>
+          <button onclick="closeCashierModal()" data-i18n="cancelBtn" class="flex-1 py-2 border border-border rounded-xl font-semibold hover:bg-surface-muted">Huỷ</button>
+          <button onclick="createCashierStaff()" data-i18n="createAccountBtn" class="flex-1 py-2 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover">Tạo tài khoản</button>
         </div>
       </div>
     </div>
@@ -940,29 +940,29 @@
   <div id="modal-wallet" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl border border-border space-y-4">
       <div class="flex items-center justify-between border-b border-border pb-3">
-        <h3 class="text-sm font-bold text-text-primary">Điều chỉnh Số dư Ví</h3>
+        <h3 data-i18n="walletModalTitle" class="text-sm font-bold text-text-primary">Điều chỉnh Số dư Ví</h3>
         <button onclick="closeWalletModal()" class="text-text-secondary hover:text-text-primary"><span class="material-symbols-outlined">close</span></button>
       </div>
       <div class="text-xs space-y-3">
         <div id="wallet-user-info" class="p-3 bg-surface-muted rounded-xl">
           <div id="wallet-user-name" class="font-bold text-text-primary"></div>
-          <div class="text-text-secondary mt-0.5">Số dư hiện tại: <span id="wallet-current-balance" class="font-bold text-primary tabular-nums"></span></div>
+          <div class="text-text-secondary mt-0.5"><span data-i18n="currentBalanceLabel"></span>Số dư hiện tại:</span> <span id="wallet-current-balance" class="font-bold text-primary tabular-nums"></span></div>
         </div>
         <input type="hidden" id="wallet-user-id">
         <div>
-          <label class="block font-semibold mb-1">Số tiền (VND)</label>
+          <label data-i18n="amountVndLabel" class="block font-semibold mb-1">Số tiền (VND)</label>
           <input type="number" id="wallet-amount" min="10000" step="100000" value="1000000" class="w-full px-3 py-2 border border-border rounded-lg tabular-nums text-sm">
         </div>
         <div>
-          <label class="block font-semibold mb-1">Ghi chú (tuỳ chọn)</label>
+          <label data-i18n="noteOptionalLabel" class="block font-semibold mb-1">Ghi chú (tuỳ chọn)</label>
           <input type="text" id="wallet-note" class="w-full px-3 py-2 border border-border rounded-lg" placeholder="Demo nạp tiền...">
         </div>
         <div class="flex gap-2 pt-2">
           <button onclick="adjustWallet('WITHDRAW')" class="flex-1 py-2.5 border-2 border-error text-error font-bold rounded-xl hover:bg-error hover:text-white transition flex items-center justify-center gap-1">
-            <span class="material-symbols-outlined text-sm">arrow_upward</span> Rút tiền
+            <span class="material-symbols-outlined text-sm">arrow_upward</span> <span data-i18n="withdrawWalletBtn"></span>Rút tiền</span>
           </button>
           <button onclick="adjustWallet('TOPUP')" class="flex-1 py-2.5 bg-success text-white font-bold rounded-xl hover:bg-emerald-700 transition flex items-center justify-center gap-1">
-            <span class="material-symbols-outlined text-sm">arrow_downward</span> Nạp tiền
+            <span class="material-symbols-outlined text-sm">arrow_downward</span> <span data-i18n="topupWalletBtn">Nạp tiền</span>
           </button>
         </div>
       </div>
@@ -1043,7 +1043,7 @@
         loginSub: 'Hội viên & Thanh toán QR Đa dịch vụ',
         loginBadge: 'Chỉ dành riêng cho Quản trị viên (Admin RBAC)',
         securityNoticeTitle: 'Bảo mật phân quyền nội bộ',
-        securityNoticeDesc: 'Web Admin không cho phép đăng ký tự do. Tài khoản quản trị phải được cấp quyền bởi Quản trị viên hệ thống.',
+        securityNoticeDesc: 'Dùng chung một đường dẫn — giao diện tự động thay đổi theo vai trò sau khi đăng nhập.<br>Mật khẩu demo: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong>',
         loginEmailLabel: 'Email Quản trị',
         loginPassLabel: 'Mật khẩu hoặc Mã OTP xác thực',
         sendOtpBtn: 'Gửi OTP qua Gmail',
@@ -1130,13 +1130,95 @@
         pausedText: 'Tạm dừng',
         lockedText: 'Đã khoá',
         pendingCountFmt: (n) => `${n} kỳ đang chờ duyệt`,
+        // Tab navigation
+        tabMerchantStats: 'Doanh thu Cơ sở',
+        tabWithdraw: 'Rút tiền Đối tác',
+        tabOwnerCashiers: 'Nhân viên Thu ngân',
+        tabCashierQr: 'Tạo mã QR thu tiền',
+        tabCashierHistory: 'Lịch sử ca làm việc',
+        tabPlatformFund: 'Quỹ Nền Tảng',
+        // Platform fund
+        fundHeading: 'Quỹ Nền Tảng & Lãi Ròng',
+        fundSub: 'Dòng tiền thực tế, hoa hồng nền tảng và rút lợi nhuận',
+        fundCashLabel: 'Quỹ Tiền Mặt',
+        fundCashSub: 'Tổng khách đã nạp vào ví',
+        fundPendingLabel: 'Nghĩa Vụ Đối Tác',
+        fundPendingSub: 'Phần 70% chưa giải ngân',
+        fundCommissionLabel: 'Hoa Hồng (30%)',
+        fundCommissionSub: 'Thu từ giao dịch thanh toán',
+        fundNetLabel: 'Lãi Ròng Khả Dụng',
+        fundNetSub: 'Hoa hồng - Tiền thưởng - Đã rút',
+        fundAlertTitle: '⚠️ Quỹ tiền mặt thấp hơn nghĩa vụ đối tác!',
+        fundAlertDesc: 'Cần kiểm tra lại dòng tiền trước khi giải ngân thêm.',
+        fundWithdrawTitle: 'Rút Lợi Nhuận Nền Tảng',
+        fundAvailableLabel: 'Lãi ròng khả dụng:',
+        // Shared form labels
+        bankNameLabel: 'Tên ngân hàng',
+        bankAccLabel: 'Số tài khoản',
+        withdrawAmountLabel: 'Số tiền muốn rút (VND)',
+        submitWithdrawBtn: 'Tạo lệnh rút lãi',
+        // Merchant stats
+        merchantStatsHeading: 'Thống kê Doanh thu & Rút tiền',
+        merchantStatsSub: 'Doanh thu, phí hoa hồng và gửi yêu cầu rút tiền về ngân hàng',
+        thVenue: 'Cơ sở',
+        thGrossInvoice: 'Tổng hóa đơn gốc',
+        thPlatformFee30: 'Phí nền tảng (30%)',
+        thNetReceive70: 'Thực nhận (70%)',
+        thDisbursed: 'Đã giải ngân',
+        thPendingPayout: 'Còn chờ rút',
+        withdrawModalTitle: 'Gửi Yêu cầu Rút tiền',
+        withdrawAvailableLabel: 'Số tiền có thể rút:',
+        withdrawNotice: 'Yêu cầu sẽ được Admin xem xét và chuyển khoản trong 1-2 ngày làm việc.',
+        submitRequestBtn: 'Gửi yêu cầu',
+        // Withdraw requests tab
+        withdrawReqHeading: 'Yêu cầu Rút tiền Đối tác',
+        withdrawReqSub: 'Duyệt giải ngân số tiền thực nhận sau khi trừ hoa hồng nền tảng',
+        refreshBtn: 'Làm mới',
+        thWithdrawCode: 'Mã yêu cầu',
+        thWithdrawAmount: 'Số tiền giải ngân',
+        thBankInfo: 'Ngân hàng / STK',
+        // Owner cashiers
+        ownerCashiersHeading: 'Quản lý Nhân viên Thu ngân',
+        thBranch: 'Chi nhánh',
+        addCashierBtn: 'Thêm Thu ngân',
+        addCashierModalTitle: 'Thêm Nhân viên Thu ngân',
+        staffNameLabel: 'Họ tên nhân viên',
+        emailLabel: 'Email',
+        phoneLabel: 'Số điện thoại',
+        cashierDefaultPassNotice: 'Nhân viên sẽ dùng email này đăng nhập vào Portal với mật khẩu: cashier123',
+        createAccountBtn: 'Tạo tài khoản',
+        // Cashier QR
+        cashierQrHeading: 'Tạo mã QR Thu tiền',
+        cashierQrSub: 'Nhập số tiền hóa đơn → tạo QR → khách quét thanh toán bằng ví hội viên',
+        qrBillLabel: 'Số tiền hóa đơn (VND)',
+        qrTableLabel: 'Số bàn / Ghi chú (tùy chọn)',
+        qrGrossLabel: 'Hóa đơn gốc:',
+        qrDiscountLabel: 'Chiết khấu hội viên (10%):',
+        qrPayableLabel: 'Khách thực trả:',
+        generateQrBtn: 'Tạo mã QR Thu tiền',
+        qrCreatedSuccess: '✅ Đã tạo yêu cầu thanh toán',
+        qrScanInstruction: 'Khách mở App → Quét mã → Xác nhận thanh toán',
+        // Cashier history
+        cashierHistoryHeading: 'Lịch sử Giao dịch trong Ca',
+        cashierHistorySub: 'Danh sách giao dịch thu ngân hôm nay tại quầy của bạn',
+        thTxCode: 'Mã GD',
+        thMember: 'Hội viên',
+        thDiscount: 'Chiết khấu',
+        thActualCollected: 'Thực thu',
+        // Wallet modal
+        walletModalTitle: 'Điều chỉnh Số dư Ví',
+        currentBalanceLabel: 'Số dư hiện tại:',
+        amountVndLabel: 'Số tiền (VND)',
+        noteOptionalLabel: 'Ghi chú (tuỳ chọn)',
+        withdrawWalletBtn: 'Rút tiền',
+        topupWalletBtn: 'Nạp tiền',
       },
       en: {
         loginHeading: 'INTERNAL ADMIN PORTAL',
         loginSub: 'Multi-Service Membership & QR Payment',
         loginBadge: 'Administrators Only (Admin RBAC)',
         securityNoticeTitle: 'Strict Access Control',
-        securityNoticeDesc: 'Public sign-up is disabled on Web Admin. Accounts must be provisioned and authorized by a System Admin.',
+        securityNoticeDesc: 'Single shared URL — the interface automatically adapts to your role after sign-in.<br>Demo passwords: <strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong>',
         loginEmailLabel: 'Admin Email',
         loginPassLabel: 'Password or OTP Code',
         sendOtpBtn: 'Send Gmail OTP',
@@ -1223,13 +1305,86 @@
         pausedText: 'Paused',
         lockedText: 'Locked',
         pendingCountFmt: (n) => `${n} batch(es) awaiting review`,
+        tabMerchantStats: 'Merchant Revenue',
+        tabWithdraw: 'Partner Withdrawals',
+        tabOwnerCashiers: 'Cashier Staff',
+        tabCashierQr: 'Create Payment QR',
+        tabCashierHistory: 'Shift History',
+        tabPlatformFund: 'Platform Fund',
+        fundHeading: 'Platform Fund & Net Profit',
+        fundSub: 'Actual cash flow, platform commissions and profit withdrawal',
+        fundCashLabel: 'Cash Reserve',
+        fundCashSub: 'Total wallet top-ups received',
+        fundPendingLabel: 'Partner Obligation',
+        fundPendingSub: '70% portion not yet disbursed',
+        fundCommissionLabel: 'Commission (30%)',
+        fundCommissionSub: 'Earned from payment transactions',
+        fundNetLabel: 'Available Net Profit',
+        fundNetSub: 'Commission - Bonuses - Withdrawn',
+        fundAlertTitle: '⚠️ Cash reserve is below partner obligation!',
+        fundAlertDesc: 'Please review cash flow before disbursing further.',
+        fundWithdrawTitle: 'Withdraw Platform Profit',
+        fundAvailableLabel: 'Available net profit:',
+        bankNameLabel: 'Bank Name',
+        bankAccLabel: 'Account Number',
+        withdrawAmountLabel: 'Amount to Withdraw (VND)',
+        submitWithdrawBtn: 'Create Withdrawal Order',
+        merchantStatsHeading: 'Revenue & Withdrawal Statistics',
+        merchantStatsSub: 'Revenue, platform fees and partner bank withdrawal requests',
+        thVenue: 'Venue',
+        thGrossInvoice: 'Gross Invoice',
+        thPlatformFee30: 'Platform Fee (30%)',
+        thNetReceive70: 'Net Receive (70%)',
+        thDisbursed: 'Disbursed',
+        thPendingPayout: 'Pending Payout',
+        withdrawModalTitle: 'Submit Withdrawal Request',
+        withdrawAvailableLabel: 'Available to withdraw:',
+        withdrawNotice: 'Admin will review and transfer within 1-2 business days.',
+        submitRequestBtn: 'Submit Request',
+        withdrawReqHeading: 'Partner Withdrawal Requests',
+        withdrawReqSub: 'Approve disbursements after deducting platform commission',
+        refreshBtn: 'Refresh',
+        thWithdrawCode: 'Request Code',
+        thWithdrawAmount: 'Payout Amount',
+        thBankInfo: 'Bank / Account',
+        ownerCashiersHeading: 'Manage Cashier Staff',
+        thBranch: 'Branch',
+        addCashierBtn: 'Add Cashier',
+        addCashierModalTitle: 'Add Cashier Staff',
+        staffNameLabel: 'Full Name',
+        emailLabel: 'Email',
+        phoneLabel: 'Phone Number',
+        cashierDefaultPassNotice: 'Staff will use this email to sign in with default password: cashier123',
+        createAccountBtn: 'Create Account',
+        cashierQrHeading: 'Create Payment QR Code',
+        cashierQrSub: 'Enter bill amount → generate QR → customer scans to pay with member wallet',
+        qrBillLabel: 'Bill Amount (VND)',
+        qrTableLabel: 'Table / Note (optional)',
+        qrGrossLabel: 'Original Bill:',
+        qrDiscountLabel: 'Member Discount (10%):',
+        qrPayableLabel: 'Customer Pays:',
+        generateQrBtn: 'Generate Payment QR',
+        qrCreatedSuccess: '✅ Payment request created',
+        qrScanInstruction: 'Customer opens App → Scan QR → Confirm payment',
+        cashierHistoryHeading: 'Shift Transaction History',
+        cashierHistorySub: "Today's transactions at your counter",
+        thTxCode: 'Tx Code',
+        thMember: 'Member',
+        thDiscount: 'Discount',
+        thActualCollected: 'Collected',
+        walletModalTitle: 'Adjust Wallet Balance',
+        currentBalanceLabel: 'Current balance:',
+        amountVndLabel: 'Amount (VND)',
+        noteOptionalLabel: 'Note (optional)',
+        withdrawWalletBtn: 'Withdraw',
+        topupWalletBtn: 'Top Up',
       },
       zh: {
         loginHeading: '内部后台管理系统',
         loginSub: '多业态会员与扫码支付平台',
         loginBadge: '仅限系统管理员访问 (Admin RBAC)',
         securityNoticeTitle: '严格权限安全控制',
-        securityNoticeDesc: '管理后台不支持公开注册，所有管理员及员工权限需由系统管理员预先分配。',
+        securityNoticeDesc: '统一入口地址，登录后界面自动适配您的角色权限。<br>演示密码：<strong>admin123</strong> / <strong>owner123</strong> / <strong>cashier123</strong>',
         loginEmailLabel: '管理员邮箱',
         loginPassLabel: '登录密码或 Gmail 验证码',
         sendOtpBtn: '发送 Gmail 验证码',
@@ -1316,6 +1471,79 @@
         pausedText: '已停用',
         lockedText: '已锁定',
         pendingCountFmt: (n) => `${n} 笔待审批批次`,
+        tabMerchantStats: '门店营收',
+        tabWithdraw: '合作商提现',
+        tabOwnerCashiers: '收银员工',
+        tabCashierQr: '创建收款码',
+        tabCashierHistory: '班次历史',
+        tabPlatformFund: '平台资金池',
+        fundHeading: '平台资金池与净利润',
+        fundSub: '实际资金流水、平台佣金与利润提现',
+        fundCashLabel: '现金储备',
+        fundCashSub: '会员累计充值总额',
+        fundPendingLabel: '合作商应付款',
+        fundPendingSub: '未结算的70%部分',
+        fundCommissionLabel: '平台佣金 (30%)',
+        fundCommissionSub: '来自消费交易的收益',
+        fundNetLabel: '可提净利润',
+        fundNetSub: '佣金 - 赠送 - 已提',
+        fundAlertTitle: '⚠️ 现金储备低于合作商应付款！',
+        fundAlertDesc: '在继续结算前请检查资金流水。',
+        fundWithdrawTitle: '提取平台利润',
+        fundAvailableLabel: '可提净利润：',
+        bankNameLabel: '银行名称',
+        bankAccLabel: '银行账号',
+        withdrawAmountLabel: '提现金额 (VND)',
+        submitWithdrawBtn: '创建提现指令',
+        merchantStatsHeading: '营收与提现统计',
+        merchantStatsSub: '营收、平台手续费及合作商银行提现申请',
+        thVenue: '门店',
+        thGrossInvoice: '账单总额',
+        thPlatformFee30: '平台手续费 (30%)',
+        thNetReceive70: '实际到账 (70%)',
+        thDisbursed: '已结算',
+        thPendingPayout: '待提现',
+        withdrawModalTitle: '提交提现申请',
+        withdrawAvailableLabel: '可提现金额：',
+        withdrawNotice: '管理员将在1-2个工作日内审核并完成转账。',
+        submitRequestBtn: '提交申请',
+        withdrawReqHeading: '合作商提现申请',
+        withdrawReqSub: '审批扣除平台佣金后的实际到账结算',
+        refreshBtn: '刷新',
+        thWithdrawCode: '申请编号',
+        thWithdrawAmount: '结算金额',
+        thBankInfo: '银行 / 账号',
+        ownerCashiersHeading: '收银员工管理',
+        thBranch: '所属门店',
+        addCashierBtn: '添加收银员',
+        addCashierModalTitle: '添加收银员工',
+        staffNameLabel: '员工姓名',
+        emailLabel: '邮箱',
+        phoneLabel: '手机号码',
+        cashierDefaultPassNotice: '员工将使用此邮箱以默认密码 cashier123 登录系统',
+        createAccountBtn: '创建账户',
+        cashierQrHeading: '创建收款二维码',
+        cashierQrSub: '输入账单金额 → 生成二维码 → 顾客扫码用会员钱包支付',
+        qrBillLabel: '账单金额 (VND)',
+        qrTableLabel: '桌号 / 备注（可选）',
+        qrGrossLabel: '原始账单：',
+        qrDiscountLabel: '会员折扣 (10%)：',
+        qrPayableLabel: '顾客实付：',
+        generateQrBtn: '生成收款码',
+        qrCreatedSuccess: '✅ 支付请求已创建',
+        qrScanInstruction: '顾客打开App → 扫码 → 确认支付',
+        cashierHistoryHeading: '班次交易历史',
+        cashierHistorySub: '今日本收银台交易记录',
+        thTxCode: '交易编号',
+        thMember: '会员',
+        thDiscount: '折扣',
+        thActualCollected: '实收金额',
+        walletModalTitle: '调整钱包余额',
+        currentBalanceLabel: '当前余额：',
+        amountVndLabel: '金额 (VND)',
+        noteOptionalLabel: '备注（可选）',
+        withdrawWalletBtn: '提现',
+        topupWalletBtn: '充值',
       }
     };
 
@@ -1325,7 +1553,11 @@
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dict[key] && typeof dict[key] === 'string') {
-          el.textContent = dict[key];
+          if (el.hasAttribute('data-i18n-html')) {
+            el.innerHTML = dict[key];
+          } else {
+            el.textContent = dict[key];
+          }
         }
       });
       ['vi', 'en', 'zh'].forEach(l => {
