@@ -24,7 +24,7 @@ export const CashierWaitingModal: React.FC = () => {
 
   useEffect(() => {
     if (timeLeft <= 0) {
-      showToast('Yêu cầu thanh toán đã hết thời gian chờ', 'error');
+      showToast(t.intentTimeoutError, 'error');
       goBack();
       return;
     }

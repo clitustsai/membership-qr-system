@@ -106,9 +106,9 @@ export const Header: React.FC<HeaderProps> = ({
   }
 
   // Main Workspace Header (Member / Cashier / Owner / Auth)
-  const cleanName = user?.fullName?.replace(/\s*\(.*?\)\s*/g, '').trim() || 'Thành viên';
+  const cleanName = user?.fullName?.replace(/\s*\(.*?\)\s*/g, '').trim() || t.greetingMember.replace('Welcome, ', '').replace('您好，', '').replace('Xin chào, ', '');
   const isStaffOrOwner = activeRole === 'CASHIER' || activeRole === 'MERCHANT_OWNER' || activeRole === 'ADMIN';
-  const roleBadgeText = activeRole === 'MERCHANT_OWNER' ? 'CHỦ CƠ SỞ' : 'NHÂN VIÊN';
+  const roleBadgeText = activeRole === 'MERCHANT_OWNER' ? t.roleLabelOwner : t.roleLabelCashier;
 
   return (
     <View

@@ -14,8 +14,8 @@ import { QRCodeView } from '../common/QRCodeView';
 export const CashierCounterQRModal: React.FC = () => {
   const { t, goBack, showToast } = useApp();
 
-  const [tableName, setTableName] = useState('Bàn 08');
-  const [branchName, setBranchName] = useState('Kingdom KTV Luxury (Quận 1)');
+  const [tableName, setTableName] = useState(t.defaultTableName);
+  const [branchName] = useState('Kingdom KTV Luxury');
   const [qrToken, setQrToken] = useState('BRANCH_QR:kingdom_ktv_hbt:TABLE_08');
 
   const handleUpdateTable = (tbl: string) => {
@@ -24,7 +24,7 @@ export const CashierCounterQRModal: React.FC = () => {
   };
 
   const handleCopyToken = () => {
-    showToast(`Đã sao chép chuỗi mã QR: ${qrToken}`, 'success');
+    showToast(`${t.qrCopiedMsg}: ${qrToken}`, 'success');
   };
 
   return (
@@ -65,7 +65,7 @@ export const CashierCounterQRModal: React.FC = () => {
           <Input placeholder={t.tableRoomPlaceholder} value={tableName} onChangeText={handleUpdateTable} leftIcon={<Ionicons name="pricetag-outline" size={20} color={Colors.textSecondary} />} />
 
           <View style={styles.presetButtonsRow}>
-            {['Bàn 01', 'Bàn 08', 'Bàn 12', 'VIP 01', 'VIP 03'].map((preset) => (
+            {['T-01', 'T-08', 'T-12', 'VIP-1', 'VIP-3'].map((preset) => (
               <TouchableOpacity
                 key={preset}
                 onPress={() => handleUpdateTable(preset)}

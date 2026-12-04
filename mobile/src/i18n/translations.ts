@@ -293,6 +293,20 @@ export const translations = {
 
     // PinModal
     quickFillPin: '⚡ Điền nhanh PIN mẫu: 123456',
+
+    // Cashier toasts & fallbacks
+    errorEnterMemberCode: 'Vui lòng nhập SĐT hoặc mã hội viên',
+    errorEnterAmount: 'Vui lòng nhập số tiền hoá đơn',
+    intentSentSuccess: 'Đã gửi yêu cầu thanh toán cho hội viên!',
+    intentSentError: 'Lỗi gửi yêu cầu thanh toán',
+    intentTimeoutError: 'Yêu cầu thanh toán đã hết thời gian chờ',
+    qrCopiedMsg: 'Đã sao chép chuỗi mã QR',
+    paymentFailedError: 'Thanh toán thất bại',
+    vipBonusLabel: 'Ưu đãi VIP',
+    defaultVenueName: 'Nhà hàng đối tác',
+    defaultBranchName: 'Chi nhánh',
+    defaultTableName: 'Bàn 08',
+    defaultRoomName: 'Phòng VIP 02',
   },
 
   en: {
@@ -593,6 +607,20 @@ export const translations = {
 
     // PinModal
     quickFillPin: '⚡ Quick fill demo PIN: 123456',
+
+    // Cashier toasts & fallbacks
+    errorEnterMemberCode: 'Please enter member phone or code',
+    errorEnterAmount: 'Please enter the bill amount',
+    intentSentSuccess: 'Payment request sent to member!',
+    intentSentError: 'Failed to send payment request',
+    intentTimeoutError: 'Payment request timed out',
+    qrCopiedMsg: 'QR token copied',
+    paymentFailedError: 'Payment failed',
+    vipBonusLabel: 'VIP Bonus',
+    defaultVenueName: 'Partner Venue',
+    defaultBranchName: 'Branch',
+    defaultTableName: 'Table 08',
+    defaultRoomName: 'VIP Room 02',
   },
 
   zh: {
@@ -893,5 +921,19 @@ export const translations = {
 
     // PinModal
     quickFillPin: '⚡ 一键填入演示PIN：123456',
+
+    // Cashier toasts & fallbacks
+    errorEnterMemberCode: '请输入会员手机号或付款码',
+    errorEnterAmount: '请输入账单金额',
+    intentSentSuccess: '扣款请求已推送至会员手机！',
+    intentSentError: '发送扣款请求失败',
+    intentTimeoutError: '扣款请求已超时',
+    qrCopiedMsg: '已复制二维码字符串',
+    paymentFailedError: '支付失败',
+    vipBonusLabel: 'VIP专享',
+    defaultVenueName: '合作商户',
+    defaultBranchName: '门店',
+    defaultTableName: '8号桌',
+    defaultRoomName: 'VIP包厢02',
   },
 };

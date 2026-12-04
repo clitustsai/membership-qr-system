@@ -51,11 +51,11 @@ export const CashierCreatePaymentModal: React.FC = () => {
 
   const handleSendPaymentRequest = async () => {
     if (!memberCode.trim()) {
-      showToast('Vui lòng nhập SĐT hoặc mã hội viên', 'error');
+      showToast(t.errorEnterMemberCode, 'error');
       return;
     }
     if (parsedAmount <= 0) {
-      showToast('Vui lòng nhập số tiền hoá đơn', 'error');
+      showToast(t.errorEnterAmount, 'error');
       return;
     }
 
@@ -69,7 +69,7 @@ export const CashierCreatePaymentModal: React.FC = () => {
         tableName: tableName.trim(),
       });
 
-      showToast('Đã gửi yêu cầu thanh toán cho hội viên!', 'success');
+      showToast(t.intentSentSuccess, 'success');
       navigateTo('A04_WAITING_INTENT', {
         intent,
         memberCode,
@@ -78,7 +78,7 @@ export const CashierCreatePaymentModal: React.FC = () => {
         finalAmount: netDue,
       });
     } catch (err: any) {
-      showToast(err.message || 'Lỗi gửi yêu cầu thanh toán', 'error');
+      showToast(err.message || t.intentSentError, 'error');
     } finally {
       setIsSubmitting(false);
     }

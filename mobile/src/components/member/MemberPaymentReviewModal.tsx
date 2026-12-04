@@ -21,8 +21,8 @@ export const MemberPaymentReviewModal: React.FC = () => {
   const currentBalance = wallet?.balance ?? 2450000;
   const balanceAfter = Math.max(0, currentBalance - finalPayable);
 
-  const merchantName = navigationParams?.merchantName || 'Nhà Hàng Hoàng Yến Cuisine';
-  const branchName = navigationParams?.branchName || 'Chi nhánh Quận 1';
+  const merchantName = navigationParams?.merchantName || t.defaultVenueName;
+  const branchName = navigationParams?.branchName || t.defaultBranchName;
   const branchId = navigationParams?.branchId || 'b1';
 
   const formatVND = (num: number) => `${Number(num).toLocaleString('vi-VN')} đ`;
@@ -46,7 +46,7 @@ export const MemberPaymentReviewModal: React.FC = () => {
           balanceAfter,
         });
       } catch (err: any) {
-        showToast(err.message || 'Thanh toán thất bại', 'error');
+        showToast(err.message || t.paymentFailedError, 'error');
       } finally {
         setIsProcessing(false);
       }
