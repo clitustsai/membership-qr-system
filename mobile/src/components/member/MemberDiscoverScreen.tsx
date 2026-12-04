@@ -150,7 +150,9 @@ export const MemberDiscoverScreen: React.FC = () => {
                 key={merchant.id}
                 onPress={() =>
                   navigateTo('B09_SCAN_QR', {
-                    presetBranch: merchant.branches?.[0],
+                    presetBranch: merchant.branches?.[0]
+                      ? { ...merchant.branches[0], merchantName: merchant.name }
+                      : null,
                   })
                 }
                 activeOpacity={0.88}

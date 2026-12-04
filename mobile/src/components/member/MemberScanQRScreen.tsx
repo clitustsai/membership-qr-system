@@ -59,7 +59,7 @@ type MenuItem = { id: string; name: string; price: number; unit: string };
 type VenueItem = { id: string; name: string; branchName: string; token: string; amount: number; category: string };
 
 export const MemberScanQRScreen: React.FC = () => {
-  const { t, language, goBack, navigateTo, showToast } = useApp();
+  const { t, language, goBack, navigateTo, showToast, navigationParams } = useApp();
   const [torchOn, setTorchOn] = useState(false);
 
   // Menu picker state
@@ -79,6 +79,22 @@ export const MemberScanQRScreen: React.FC = () => {
     setSampleVenues(getSampleVenuesDefault());
     setApiMenuOverride({});
   }, [t]);
+
+  // Auto-open menu when navigated from Discover/Home with presetBranch
+  useEffect(() => {
+    const branch = navigationParams?.presetBranch;
+    if (branch && branch.id) {
+      const venue: VenueItem = {
+        id: branch.id,
+        name: branch.merchantName || branch.name || 'Cơ sở',
+        branchName: branch.name || '',
+        token: branch.counterQrToken || '',
+        amount: 500000,
+        category: '',
+      };
+      openMenu(venue);
+    }
+  }, [navigationParams]);
 
   useEffect(() => {
     (async () => {

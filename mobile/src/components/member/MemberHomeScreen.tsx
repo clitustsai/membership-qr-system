@@ -252,7 +252,9 @@ export const MemberHomeScreen: React.FC = () => {
             <TouchableOpacity
               onPress={() =>
                 navigateTo('B09_SCAN_QR', {
-                  presetBranch: featuredMerchant.branches?.[0],
+                  presetBranch: featuredMerchant.branches?.[0]
+                    ? { ...featuredMerchant.branches[0], merchantName: featuredMerchant.name }
+                    : null,
                 })
               }
               activeOpacity={0.9}
@@ -289,7 +291,9 @@ export const MemberHomeScreen: React.FC = () => {
                   key={merchant.id}
                   onPress={() =>
                     navigateTo('B09_SCAN_QR', {
-                      presetBranch: merchant.branches?.[0],
+                      presetBranch: merchant.branches?.[0]
+                        ? { ...merchant.branches[0], merchantName: merchant.name }
+                        : null,
                     })
                   }
                   activeOpacity={0.88}
