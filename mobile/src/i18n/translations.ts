@@ -11,6 +11,11 @@ export const translations = {
     register: 'Đăng ký',
     home: 'Trang chủ',
     history: 'Lịch sử',
+    discover: 'Khám phá',
+    profile: 'Hồ sơ',
+    revenue: 'Doanh thu',
+    collect: 'Thu tiền',
+    counterQr: 'Mã quầy',
 
     // Device Safe Area indicators
     deviceRealme: 'Realme Q5 Pro (Camera Trái)',
@@ -136,6 +141,14 @@ export const translations = {
     estNetPayout: 'Thực nhận ước tính',
     createIntentBtn: 'Tạo Yêu Cầu Thanh Toán',
     showCounterQrBtn: 'Mã QR Tại Quầy',
+    todaySectionTitle: 'Hôm nay',
+    realtimeUpdate: 'Cập nhật trực tiếp',
+    successTxLabel: 'Giao dịch thành công',
+    totalPaymentLabel: 'Tổng thanh toán',
+    platformFeeLabel: 'Phí nền tảng (5%)',
+    estNetLabel: 'Thực nhận ước tính',
+    latestTxTitle: 'Giao dịch mới nhất',
+    createIntentSubBtn: 'Tạo yêu cầu thanh toán tại quầy',
 
     // A03 Create Intent
     createIntentTitle: 'Tạo Yêu Cầu Thu Tiền',
@@ -147,6 +160,9 @@ export const translations = {
     previewDiscount: 'Ước tính giảm 10%:',
     previewNet: 'Khách thực trả:',
     sendRequestBtn: 'Gửi Yêu Cầu Cho Khách',
+    tableRoomInputLabel: 'Bàn / Phòng',
+    tableRoomInputPlaceholder: 'VD: Phòng VIP 02, Bàn 08',
+    quickFillMinhAnh: '⚡ Điền SĐT Minh Anh',
 
     // A04 Waiting Intent
     waitingModalTitle: 'Chờ Hội Viên Xác Nhận',
@@ -156,12 +172,127 @@ export const translations = {
     autoCancelIn: 'Hết hạn sau',
     intentConfirmedNotice: 'Khách đã thanh toán thành công!',
     cancelIntentBtn: 'Huỷ yêu cầu',
+    memberPhoneLabel: 'Hội viên / SĐT',
+    tableRoomSummaryLabel: 'Bàn / Phòng',
+    amountCollectedLabel: 'Số tiền thu:',
+    waitingPinBadge: 'Đang chờ hội viên nhập PIN...',
+    successCollectedTitle: 'Đã Thu Tiền Thành Công!',
+    successCollectedSub: 'Hoá đơn đã được thanh toán qua ví hội viên',
+    simulateMemberAccept: '⚡ Giả lập Hội viên đã bấm Đồng ý & Nhập PIN',
 
     // A07 Counter QR
     counterQrTitle: 'Mã QR Để Bàn / Quầy Thu Ngân',
     counterQrSubtitle: 'Khách hàng dùng App Hội Viên quét để thanh toán',
     tableRoomLabel: 'Bàn / Phòng',
     tableRoomPlaceholder: 'VD: Bàn 08, Phòng VIP 3',
+    counterQrHint: 'Khách quét mã bằng App Hội Viên để được áp dụng giảm 10% ngay',
+    copyQrTokenBtn: 'Sao Chép Mã QR Chuẩn',
+    partnerBadge: 'ĐỐI TÁC',
+
+    // Login screen
+    loginSubtitleAlt: 'Đăng nhập nhanh — không cần mật khẩu',
+    loginEmailInputLabel: 'Địa chỉ Email',
+    loginEmailInputPlaceholder: 'Nhập email của bạn',
+    loginBtnAlt: 'Đăng nhập',
+    noAccountAlt: 'Chưa có tài khoản? Đăng ký ngay',
+    roleInfoTitle: 'Phân quyền theo Email',
+    roleOwnerInfo: '• phamtheants@gmail.com → Chủ cơ sở',
+    roleCashierInfo: '• anmsat8@gmail.com → Thu ngân',
+    roleMemberInfo: '• Các email khác → Hội viên',
+
+    // Register screen
+    registerPromo: 'Ưu đãi Hội viên VIP giảm 10% trọn đời',
+    registerSubtitleAlt: 'Đăng ký nhanh — không cần xác thực email',
+    registerBtnAlt: 'Đăng ký ngay',
+    emailInputPlaceholder: 'Nhập email cá nhân của bạn',
+
+    // Header greeting
+    greetingMemberFull: 'Xin chào · Hội viên',
+    roleLabelOwner: 'CHỦ CƠ SỞ',
+    roleLabelCashier: 'NHÂN VIÊN',
+
+    // Profile screen
+    profilePersonalTitle: 'Thông tin cá nhân',
+    profileFullNameLabel: 'Họ và tên',
+    profileEmailLabel: 'Email',
+    profilePhoneLabel: 'Số điện thoại',
+    profilePhoneEmpty: 'Chưa cập nhật',
+    profileStatusLabel: 'Trạng thái',
+    profileStatusActive: 'Đang hoạt động',
+    profileMerchantLabel: 'Cơ sở trực thuộc',
+    profileBranchLabel: 'Chi nhánh',
+    profileWalletLabel: 'Số dư ví chính',
+    profilePromoLabel: 'Số dư ưu đãi',
+    profileLangTitle: 'Ngôn ngữ hiển thị',
+    profileLogoutBtn: 'Đăng xuất tài khoản',
+    profileRoleOwner: 'Chủ cơ sở (Owner)',
+    profileRoleCashier: 'Nhân viên thu ngân',
+    profileRoleAdmin: 'Quản trị viên',
+    profileRoleMember: 'Khách hàng / Hội viên VIP',
+
+    // Logout toast
+    logoutSuccess: 'Đã đăng xuất khỏi tài khoản',
+
+    // Member home
+    txStatusSuccess: 'Thành công',
+    txStatusPaid: 'Đã thanh toán',
+
+    // Payment review
+    paymentAmountTitle: 'Số tiền thanh toán',
+    paymentDetailTitle: 'Chi tiết giao dịch',
+    currentBalanceLabel: 'Số dư khả dụng',
+    paymentInfoNote: 'Kiểm tra tên cơ sở và số tiền trước khi xác nhận. Giao dịch yêu cầu xác thực bằng mã PIN 6 chữ số.',
+    cancelTxBtn: 'Huỷ giao dịch',
+    pinConfirmDesc: 'Xác nhận thanh toán',
+
+    // Receipt
+    receiptStatusPaid: 'Đã thanh toán',
+    receiptVenueLabel: 'Cơ sở nhận',
+    receiptMethodLabel: 'Hình thức',
+    receiptMethodValue: 'Ví hội viên (QR)',
+    receiptBalanceLabel: 'Số dư khả dụng còn lại',
+    viewHistoryBtn: 'Xem chi tiết giao dịch',
+
+    // My QR
+    myQrMemberCode: 'Mã HV',
+    myQrValidFor: 'Hiệu lực trong',
+    myQrGuide: 'Đưa mã này cho thu ngân quét. Bạn sẽ cần xác nhận số tiền trên điện thoại trước khi trừ ví.',
+    myQrSecurityNote: 'Mã dùng một lần, tự huỷ sau 120s và không chứa số dư hay thông tin tài khoản cá nhân.',
+    myQrCreatedSuccess: 'Đã tạo mã thanh toán mới!',
+
+    // Topup modal
+    currentBalanceLabelTopup: 'Số dư khả dụng hiện tại',
+    topupMinNotice: 'Số tiền nạp tối thiểu là 50.000 đ',
+    topupSecurityNote: 'Tiền ưu đãi được hạch toán tách biệt với số dư tiền nạp. Số dư ví chỉ được cập nhật sau khi cổng SePay xác nhận thành công.',
+    topupContinueBtn: 'Tiếp tục thanh toán',
+    topupTotalLabel: 'Tổng:',
+    popularLabel: 'Phổ biến',
+    topupErrorCreate: 'Lỗi tạo lệnh nạp tiền',
+    copiedLabel: 'Đã sao chép',
+
+    // Scan QR
+    scanHeadline: 'Đưa mã QR của cơ sở vào khung hình',
+    scanRecognized: 'Đã nhận diện mã QR:',
+    switchToMyQrBtn: 'Chuyển sang Mã thanh toán của tôi',
+    scanSecurityCaption: 'Hệ thống chỉ trừ tiền sau khi bạn xem chi tiết và xác nhận bằng PIN',
+    torchOnToast: 'Đã bật đèn pin',
+    torchOffToast: 'Đã tắt đèn pin',
+
+    // Discover
+    discoverTitle: 'Dịch vụ & Cơ sở đối tác',
+    discoverCountFmt: (n: number) => `${n} cơ sở`,
+    discoverSearchPlaceholder: 'Tìm tên quán, địa chỉ, KTV, Spa...',
+    discoverEmptyTitle: 'Không tìm thấy cơ sở phù hợp',
+    discoverEmptySub: 'Thử tìm từ khoá khác hoặc xoá bộ lọc dịch vụ',
+    discoverPhoneUpdating: 'Đang cập nhật',
+    discoverDiscount: 'Thanh toán -10%',
+    categoryLabelRestaurant: 'Nhà hàng',
+    categoryLabelKTV: 'KTV',
+    categoryLabelMassage: 'Massage',
+    categoryLabelPartner: 'Đối tác',
+
+    // PinModal
+    quickFillPin: '⚡ Điền nhanh PIN mẫu: 123456',
   },
 
   en: {
@@ -176,6 +307,11 @@ export const translations = {
     register: 'Sign Up',
     home: 'Home',
     history: 'History',
+    discover: 'Discover',
+    profile: 'Profile',
+    revenue: 'Revenue',
+    collect: 'Collect',
+    counterQr: 'Desk QR',
 
     // Device Safe Area indicators
     deviceRealme: 'Realme Q5 Pro (Left Punch-hole)',
@@ -327,6 +463,136 @@ export const translations = {
     counterQrSubtitle: 'Customer scans with Member App to pay',
     tableRoomLabel: 'Table / Room',
     tableRoomPlaceholder: 'E.g.: Table 08, VIP Room 3',
+    counterQrHint: 'Customer scans with Member App for instant 10% discount',
+    copyQrTokenBtn: 'Copy QR Token',
+    partnerBadge: 'PARTNER',
+
+    // Login screen
+    loginSubtitleAlt: 'Quick sign-in — no password needed',
+    loginEmailInputLabel: 'Email Address',
+    loginEmailInputPlaceholder: 'Enter your email',
+    loginBtnAlt: 'Sign In',
+    noAccountAlt: "Don't have an account? Sign Up",
+    roleInfoTitle: 'Role assignment by Email',
+    roleOwnerInfo: '• phamtheants@gmail.com → Merchant Owner',
+    roleCashierInfo: '• anmsat8@gmail.com → Cashier',
+    roleMemberInfo: '• Other emails → Member',
+
+    // Register screen
+    registerPromo: 'Lifetime VIP 10% discount on all services',
+    registerSubtitleAlt: 'Quick sign-up — no email verification',
+    registerBtnAlt: 'Register Now',
+    emailInputPlaceholder: 'Enter your personal email',
+
+    // Header greeting
+    greetingMemberFull: 'Hello · Member',
+    roleLabelOwner: 'MERCHANT OWNER',
+    roleLabelCashier: 'STAFF',
+
+    // Profile screen
+    profilePersonalTitle: 'Personal Details',
+    profileFullNameLabel: 'Full Name',
+    profileEmailLabel: 'Email',
+    profilePhoneLabel: 'Phone Number',
+    profilePhoneEmpty: 'Not provided',
+    profileStatusLabel: 'Status',
+    profileStatusActive: 'Active',
+    profileMerchantLabel: 'Assigned Venue',
+    profileBranchLabel: 'Branch',
+    profileWalletLabel: 'Main Wallet',
+    profilePromoLabel: 'Bonus Balance',
+    profileLangTitle: 'Display Language',
+    profileLogoutBtn: 'Sign Out',
+    profileRoleOwner: 'Merchant Owner',
+    profileRoleCashier: 'Cashier Staff',
+    profileRoleAdmin: 'System Admin',
+    profileRoleMember: 'Member / VIP',
+
+    // Logout toast
+    logoutSuccess: 'You have been signed out',
+
+    // Member home
+    txStatusSuccess: 'Success',
+    txStatusPaid: 'Paid',
+
+    // Payment review
+    paymentAmountTitle: 'Payment Amount',
+    paymentDetailTitle: 'Transaction Details',
+    currentBalanceLabel: 'Available Balance',
+    paymentInfoNote: 'Verify the venue name and amount before confirming. Payment requires your 6-digit PIN.',
+    cancelTxBtn: 'Cancel',
+    pinConfirmDesc: 'Confirm payment',
+
+    // Receipt
+    receiptStatusPaid: 'Paid',
+    receiptVenueLabel: 'Venue',
+    receiptMethodLabel: 'Payment Method',
+    receiptMethodValue: 'Member Wallet (QR)',
+    receiptBalanceLabel: 'Remaining Balance',
+    viewHistoryBtn: 'View Transaction',
+
+    // My QR
+    myQrMemberCode: 'Member',
+    myQrValidFor: 'Valid for',
+    myQrGuide: 'Show this QR to cashier. You will confirm the amount on your phone before deduction.',
+    myQrSecurityNote: 'Single-use code, expires after 120s, contains no balance or personal account data.',
+    myQrCreatedSuccess: 'New payment code generated!',
+
+    // Topup modal
+    currentBalanceLabelTopup: 'Current available balance',
+    topupMinNotice: 'Minimum top-up amount is 50,000 đ',
+    topupSecurityNote: 'Bonus credits are tracked separately from deposited balance. Wallet is updated only after SePay confirms the transfer.',
+    topupContinueBtn: 'Proceed with payment',
+    topupTotalLabel: 'Total:',
+    popularLabel: 'Popular',
+    topupErrorCreate: 'Failed to create top-up order',
+    copiedLabel: 'Copied',
+
+    // Scan QR
+    scanHeadline: 'Align merchant QR within the frame',
+    scanRecognized: 'QR recognized:',
+    switchToMyQrBtn: 'Switch to My Payment Code',
+    scanSecurityCaption: 'Payment is only deducted after you review details and confirm with PIN',
+    torchOnToast: 'Torch on',
+    torchOffToast: 'Torch off',
+
+    // Discover
+    discoverTitle: 'Services & Partner Venues',
+    discoverCountFmt: (n: number) => `${n} venue${n !== 1 ? 's' : ''}`,
+    discoverSearchPlaceholder: 'Search venue name, address, KTV, Spa...',
+    discoverEmptyTitle: 'No venues found',
+    discoverEmptySub: 'Try a different keyword or clear the category filter',
+    discoverPhoneUpdating: 'Updating',
+    discoverDiscount: 'Pay -10%',
+    categoryLabelRestaurant: 'Restaurant',
+    categoryLabelKTV: 'KTV',
+    categoryLabelMassage: 'Massage',
+    categoryLabelPartner: 'Partner',
+
+    // Cashier dashboard
+    todaySectionTitle: 'Today',
+    realtimeUpdate: 'Live update',
+    successTxLabel: 'Successful transactions',
+    totalPaymentLabel: 'Total payments',
+    platformFeeLabel: 'Platform fee (5%)',
+    estNetLabel: 'Estimated net',
+    latestTxTitle: 'Latest transactions',
+    createIntentSubBtn: 'Create payment request at counter',
+    tableRoomInputLabel: 'Table / Room',
+    tableRoomInputPlaceholder: 'E.g.: VIP Room 02, Table 08',
+    quickFillMinhAnh: '⚡ Fill Minh Anh phone',
+
+    // Waiting intent
+    memberPhoneLabel: 'Member / Phone',
+    tableRoomSummaryLabel: 'Table / Room',
+    amountCollectedLabel: 'Amount to collect:',
+    waitingPinBadge: 'Waiting for member PIN...',
+    successCollectedTitle: 'Payment Received!',
+    successCollectedSub: 'Invoice paid via member wallet',
+    simulateMemberAccept: '⚡ Simulate Member confirmed & entered PIN',
+
+    // PinModal
+    quickFillPin: '⚡ Quick fill demo PIN: 123456',
   },
 
   zh: {
@@ -341,6 +607,11 @@ export const translations = {
     register: '注册',
     home: '首页',
     history: '账单',
+    discover: '探索',
+    profile: '个人',
+    revenue: '营收',
+    collect: '收款',
+    counterQr: '台码',
 
     // Device Safe Area indicators
     deviceRealme: 'Realme Q5 Pro (左置挖孔屏)',
@@ -492,5 +763,135 @@ export const translations = {
     counterQrSubtitle: '客户直接打开会员App扫码自助结账',
     tableRoomLabel: '桌号 / 包厢',
     tableRoomPlaceholder: '例如：8号桌、VIP 3包厢',
+    counterQrHint: '客户扫码即可享受会员立减10%',
+    copyQrTokenBtn: '复制二维码字符串',
+    partnerBadge: '合作商',
+
+    // Login screen
+    loginSubtitleAlt: '极速登录 — 无需密码',
+    loginEmailInputLabel: '电子邮箱',
+    loginEmailInputPlaceholder: '请输入您的邮箱',
+    loginBtnAlt: '登录',
+    noAccountAlt: '尚未注册？立即加入',
+    roleInfoTitle: '邮箱自动匹配权限',
+    roleOwnerInfo: '• phamtheants@gmail.com → 门店老板',
+    roleCashierInfo: '• anmsat8@gmail.com → 收银员',
+    roleMemberInfo: '• 其他邮箱 → 普通会员',
+
+    // Register screen
+    registerPromo: '终身享受全场消费立减10%会员特权',
+    registerSubtitleAlt: '极速注册 — 无需邮箱验证',
+    registerBtnAlt: '立即注册',
+    emailInputPlaceholder: '请输入您的个人邮箱',
+
+    // Header greeting
+    greetingMemberFull: '您好 · 会员',
+    roleLabelOwner: '门店老板',
+    roleLabelCashier: '收银员工',
+
+    // Profile screen
+    profilePersonalTitle: '个人资料',
+    profileFullNameLabel: '真实姓名',
+    profileEmailLabel: '电子邮箱',
+    profilePhoneLabel: '手机号码',
+    profilePhoneEmpty: '暂未填写',
+    profileStatusLabel: '账号状态',
+    profileStatusActive: '正常使用',
+    profileMerchantLabel: '所属商户',
+    profileBranchLabel: '所属门店',
+    profileWalletLabel: '主钱包余额',
+    profilePromoLabel: '赠送余额',
+    profileLangTitle: '显示语言',
+    profileLogoutBtn: '退出登录',
+    profileRoleOwner: '门店老板 (Owner)',
+    profileRoleCashier: '收银员工',
+    profileRoleAdmin: '系统管理员',
+    profileRoleMember: '普通会员 / VIP',
+
+    // Logout toast
+    logoutSuccess: '已安全退出登录',
+
+    // Member home
+    txStatusSuccess: '成功',
+    txStatusPaid: '已付款',
+
+    // Payment review
+    paymentAmountTitle: '本次支付金额',
+    paymentDetailTitle: '交易明细',
+    currentBalanceLabel: '当前可用余额',
+    paymentInfoNote: '请在确认前核实门店名称与金额，支付需要输入6位PIN码授权。',
+    cancelTxBtn: '取消交易',
+    pinConfirmDesc: '确认支付',
+
+    // Receipt
+    receiptStatusPaid: '已付款',
+    receiptVenueLabel: '消费门店',
+    receiptMethodLabel: '支付方式',
+    receiptMethodValue: '会员钱包 (QR)',
+    receiptBalanceLabel: '账户剩余余额',
+    viewHistoryBtn: '查看交易详情',
+
+    // My QR
+    myQrMemberCode: '会员码',
+    myQrValidFor: '有效剩余',
+    myQrGuide: '将此码出示给收银员扫描，扣款前需在手机上确认金额。',
+    myQrSecurityNote: '一次性动态码，120秒后自动失效，不含余额及个人账户信息。',
+    myQrCreatedSuccess: '新付款码已生成！',
+
+    // Topup modal
+    currentBalanceLabelTopup: '当前可用余额',
+    topupMinNotice: '最低充值金额为 50,000 đ',
+    topupSecurityNote: '赠送金额与充值余额分开记账，钱包余额仅在SePay确认到账后更新。',
+    topupContinueBtn: '前往支付',
+    topupTotalLabel: '合计：',
+    popularLabel: '热门',
+    topupErrorCreate: '创建充值订单失败',
+    copiedLabel: '已复制',
+
+    // Scan QR
+    scanHeadline: '将门店二维码置于方框内',
+    scanRecognized: '已识别二维码：',
+    switchToMyQrBtn: '切换到我的付款码',
+    scanSecurityCaption: '仅在您查看详情并输入PIN确认后才会扣款',
+    torchOnToast: '闪光灯已开启',
+    torchOffToast: '闪光灯已关闭',
+
+    // Discover
+    discoverTitle: '服务与合作商户',
+    discoverCountFmt: (n: number) => `共 ${n} 家`,
+    discoverSearchPlaceholder: '搜索商户名、地址、KTV、水疗...',
+    discoverEmptyTitle: '未找到相关商户',
+    discoverEmptySub: '请尝试其他关键词或清除分类筛选',
+    discoverPhoneUpdating: '更新中',
+    discoverDiscount: '扫码立减10%',
+    categoryLabelRestaurant: '餐饮',
+    categoryLabelKTV: 'KTV',
+    categoryLabelMassage: '按摩',
+    categoryLabelPartner: '合作商',
+
+    // Cashier dashboard
+    todaySectionTitle: '今日数据',
+    realtimeUpdate: '实时更新',
+    successTxLabel: '成功交易',
+    totalPaymentLabel: '总收款',
+    platformFeeLabel: '平台手续费 (5%)',
+    estNetLabel: '预计净结算',
+    latestTxTitle: '最新交易',
+    createIntentSubBtn: '在前台发起收款请求',
+    tableRoomInputLabel: '桌号 / 包厢',
+    tableRoomInputPlaceholder: '例如：VIP包厢02、8号桌',
+    quickFillMinhAnh: '⚡ 填入 Minh Anh 手机号',
+
+    // Waiting intent
+    memberPhoneLabel: '会员 / 手机号',
+    tableRoomSummaryLabel: '桌号 / 包厢',
+    amountCollectedLabel: '实收金额：',
+    waitingPinBadge: '等待会员输入PIN...',
+    successCollectedTitle: '收款成功！',
+    successCollectedSub: '账单已通过会员钱包完成支付',
+    simulateMemberAccept: '⚡ 模拟会员已确认并输入PIN',
+
+    // PinModal
+    quickFillPin: '⚡ 一键填入演示PIN：123456',
   },
 };

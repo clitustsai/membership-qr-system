@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radius, Spacing } from '../../constants/theme';
@@ -11,32 +12,38 @@ export const MemberScanQRScreen: React.FC = () => {
   const { t, goBack, navigateTo, showToast } = useApp();
   const [torchOn, setTorchOn] = useState(false);
 
-  const [sampleVenues, setSampleVenues] = useState([
+  const getSampleVenuesDefault = () => [
     {
       id: 'b1',
       name: 'Nhà Hàng Hoàng Yến Cuisine',
-      branchName: 'Chi nhánh Quận 1',
+      branchName: 'Hoàng Yến - Chi nhánh Quận 1',
       token: 'BRANCH_QR:hoang_yen_q1',
       amount: 850000,
-      category: 'Ẩm thực',
+      category: t.categoryLabelRestaurant,
     },
     {
       id: 'b2',
       name: 'Kingdom KTV Luxury',
-      branchName: 'Chi nhánh Trung Tâm',
+      branchName: 'Kingdom KTV - Chi nhánh Trung Tâm',
       token: 'BRANCH_QR:kingdom_ktv_hbt',
       amount: 1450000,
-      category: 'KTV',
+      category: t.categoryLabelKTV,
     },
     {
       id: 'b3',
-      name: 'An Nam Traditional Spa',
-      branchName: 'Chi nhánh Thảo Điền',
+      name: 'An Nam Traditional Spa & Massage',
+      branchName: 'An Nam Spa - Chi nhánh Thảo Điền',
       token: 'BRANCH_QR:annam_spa_td',
       amount: 600000,
-      category: 'Massage',
+      category: t.categoryLabelMassage,
     },
-  ]);
+  ];
+
+  const [sampleVenues, setSampleVenues] = useState(getSampleVenuesDefault);
+
+  useEffect(() => {
+    setSampleVenues(getSampleVenuesDefault());
+  }, [t]);
 
   useEffect(() => {
     (async () => {
