@@ -82,7 +82,11 @@ export class AuthController {
 
       const result = await authService.getCurrentUser(req.user.userId, req.user.activeRole);
       res.json({ success: true, data: result });
-    } catch (err) {
+    } catch (err: any) {
+      if (err.message === 'User not found') {
+        res.status(401).json({ success: false, error: 'User not found' });
+        return;
+      }
       next(err);
     }
   }
