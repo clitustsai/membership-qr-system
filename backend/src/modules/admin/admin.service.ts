@@ -239,6 +239,19 @@ export class AdminService {
     return { id: userId, status };
   }
 
+  async deleteUser(actorUserId: string | undefined, userId: string) {
+    const existing = await this.db.queryOne(`SELECT id, email, full_name FROM users WHERE id = $1`, [userId]);
+    if (!existing) {
+      throw new Error('Người dùng không tồn tại.');
+    }
+    // Hard delete: remove role assignments, wallet, then user row
+    await this.db.execute(`DELETE FROM role_assignments WHERE user_id = $1`, [userId]);
+    await this.db.execute(`DELETE FROM member_wallets WHERE user_id = $1`, [userId]);
+    await this.db.execute(`DELETE FROM users WHERE id = $1`, [userId]);
+    await this.logAudit(actorUserId, 'DELETE_USER', 'USER', userId, existing, null);
+    return { deleted: true, id: userId };
+  }
+
   // Topup Packages
   async getAllPackages() {
     return this.db.query(`SELECT * FROM topup_packages ORDER BY amount ASC`);

@@ -251,6 +251,16 @@ export class AdminController {
     } catch (err) { next(err); }
   }
 
+  async deleteUser(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.params.userId as string;
+      const data = await adminService.deleteUser(req.user?.userId, userId);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async getFullLedger(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const data = await adminService.getFullLedger();

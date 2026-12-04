@@ -1230,6 +1230,7 @@
         topupRutBtn: 'Nạp/Rút',
         lockBtn: 'Khoá',
         unlockBtn: 'Mở',
+        deleteBtn: 'Xoá',
         pauseBtn: 'Tạm dừng',
         activateBtn: 'Kích hoạt',
         scopeAll: 'Toàn hệ thống',
@@ -1422,6 +1423,7 @@
         topupRutBtn: 'Top-up/Withdraw',
         lockBtn: 'Lock',
         unlockBtn: 'Unlock',
+        deleteBtn: 'Delete',
         pauseBtn: 'Pause',
         activateBtn: 'Activate',
         scopeAll: 'Platform-wide',
@@ -1614,6 +1616,7 @@
         topupRutBtn: '充值/提现',
         lockBtn: '冻结',
         unlockBtn: '解冻',
+        deleteBtn: '删除',
         pauseBtn: '停用',
         activateBtn: '启用',
         scopeAll: '全平台',
@@ -2029,6 +2032,20 @@
       renderUsers(res.data || []);
     }
 
+    async function confirmDeleteUser(userId, userName, btn) {
+      const dict = I18N[currentLocale] || I18N.vi;
+      if (!confirm(`Xoá tài khoản "${userName}"?\nThao tác này không thể hoàn tác!`)) return;
+      btn.disabled = true;
+      try {
+        await apiFetch(`/admin/users/${userId}`, { method: 'DELETE' });
+        showToast(`Đã xoá tài khoản ${userName}`);
+        await loadUsersList();
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.disabled = false;
+      }
+    }
+
     function getRoleBadgeStyle(role) {
       if (role === 'ADMIN') return 'bg-purple-100 text-purple-800';
       if (role === 'MERCHANT_OWNER') return 'bg-amber-100 text-amber-800';
@@ -2079,6 +2096,9 @@
               </button>
               <button onclick="toggleUserStatus('${u.id}', '${isActive ? 'LOCKED' : 'ACTIVE'}')" class="px-2.5 py-1 border border-border rounded-lg text-text-secondary hover:text-text-primary">
                 ${isActive ? dict.lockBtn : dict.unlockBtn}
+              </button>
+              <button onclick="confirmDeleteUser('${u.id}', '${(u.full_name || u.email).replace(/'/g, "\\'")}', this)" class="px-2.5 py-1 border border-error text-error rounded-lg font-semibold hover:bg-error hover:text-white transition">
+                ${dict.deleteBtn}
               </button>
             </td>
           </tr>

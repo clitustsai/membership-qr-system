@@ -35,6 +35,7 @@ router.get('/metrics', requireRoles('ADMIN'), (req, res, next) => controller.get
 router.post('/users', requireRoles('ADMIN', 'MERCHANT_OWNER'), (req, res, next) => controller.createManagedUser(req, res, next));
 router.post('/users/:userId/role', requireRoles('ADMIN'), (req, res, next) => controller.assignUserRole(req, res, next));
 router.patch('/users/:userId/status', requireRoles('ADMIN'), (req, res, next) => controller.updateUserStatus(req, res, next));
+router.delete('/users/:userId', requireRoles('ADMIN'), (req, res, next) => controller.deleteUser(req, res, next));
 router.post('/users/:userId/wallet/adjust', requireRoles('ADMIN'), (req, res, next) => controller.adjustWallet(req, res, next));
 router.delete('/roles/:roleId', requireRoles('ADMIN'), (req, res, next) => controller.revokeRoleAssignment(req, res, next));
 
