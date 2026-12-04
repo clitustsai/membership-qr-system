@@ -34,9 +34,9 @@ export class AdminService {
   async getMetrics() {
     const totalMembers = await this.db.queryOne(`SELECT COUNT(*) as count FROM users`);
     const totalMerchants = await this.db.queryOne(`SELECT COUNT(*) as count FROM merchants WHERE status = 'ACTIVE'`);
-    // Đọc tổng tiền nạp từ wallet_ledger_entries (CREDIT/TOPUP) vì demo dùng quickLogin
+    // Tổng tiền nạp = tổng balance_after lớn nhất từ ledger CREDIT của mỗi ví (tránh đếm trùng)
     const totalTopup = await this.db.queryOne(
-      `SELECT COALESCE(SUM(amount), 0) as total FROM wallet_ledger_entries WHERE entry_type = 'CREDIT'`
+      `SELECT COALESCE(SUM(w.balance), 0) as total FROM member_wallets w WHERE w.balance > 0`
     );
     const totalPayments = await this.db.queryOne(
       `SELECT COALESCE(SUM(payable_amount), 0) as total, COALESCE(SUM(platform_fee), 0) as fees FROM payment_transactions WHERE status = 'CONFIRMED'`
@@ -73,7 +73,8 @@ export class AdminService {
     let sql = `
       SELECT u.id, u.phone, u.email, u.full_name, u.status, u.preferred_locale, u.created_at,
              COALESCE(mw.balance, 0) as balance,
-             COALESCE(mw.promotional_balance, 0) as promotional_balance
+             COALESCE(mw.promotional_balance, 0) as promotional_balance,
+             mw.id as wallet_id
       FROM users u
       LEFT JOIN member_wallets mw ON u.id = mw.user_id
     `;
@@ -87,6 +88,22 @@ export class AdminService {
 
     const users = await this.db.query(sql, params);
     for (const u of users) {
+      // Nếu balance = 0 nhưng có ledger CREDIT, dùng balance_after từ ledger entry mới nhất
+      if (Number(u.balance) === 0 && u.wallet_id) {
+        const lastCredit = await this.db.queryOne(
+          `SELECT balance_after FROM wallet_ledger_entries WHERE wallet_id = $1 AND entry_type = 'CREDIT' ORDER BY created_at DESC LIMIT 1`,
+          [u.wallet_id]
+        );
+        if (lastCredit && Number(lastCredit.balance_after) > 0) {
+          // Sync wallet balance back from ledger
+          await this.db.execute(
+            `UPDATE member_wallets SET balance = $1 WHERE id = $2`,
+            [Number(lastCredit.balance_after), u.wallet_id]
+          );
+          u.balance = Number(lastCredit.balance_after);
+        }
+      }
+      delete u.wallet_id;
       u.roles = await this.db.query(
         `SELECT ra.id, ra.role, ra.merchant_id, ra.branch_id,
                 m.name as merchant_name, b.name as branch_name

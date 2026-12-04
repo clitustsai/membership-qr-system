@@ -459,24 +459,18 @@ export class AuthService {
           [uuidv4(), walletId]
         );
       } else {
-        // Nếu ví có balance = 0 và chưa có ledger (DB reset sau deploy), seed lại demo balance
+        // Nếu ví có balance = 0 (DB reset sau deploy Render), seed lại demo balance
         const walletRow = await this.db.queryOne(`SELECT id, balance FROM member_wallets WHERE id = $1`, [existingWallet.id]);
         if (Number(walletRow?.balance || 0) === 0) {
-          const hasLedger = await this.db.queryOne(
-            `SELECT id FROM wallet_ledger_entries WHERE wallet_id = $1 LIMIT 1`,
+          await this.db.execute(
+            `UPDATE member_wallets SET balance = 2000000, promotional_balance = 200000 WHERE id = $1`,
             [existingWallet.id]
           );
-          if (!hasLedger) {
-            await this.db.execute(
-              `UPDATE member_wallets SET balance = 2000000, promotional_balance = 200000 WHERE id = $1`,
-              [existingWallet.id]
-            );
-            await this.db.execute(
-              `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description)
-               VALUES ($1, $2, 'CREDIT', 2000000, 200000, 2000000, 200000, 'TOPUP', 'Nạp tiền chào mừng - Demo')`,
-              [uuidv4(), existingWallet.id]
-            );
-          }
+          await this.db.execute(
+            `INSERT INTO wallet_ledger_entries (id, wallet_id, entry_type, amount, promotional_amount, balance_after, promotional_after, reference_type, description)
+             VALUES ($1, $2, 'CREDIT', 2000000, 200000, 2000000, 200000, 'TOPUP', 'Demo balance - auto seeded')`,
+            [uuidv4(), existingWallet.id]
+          );
         }
       }
     }
