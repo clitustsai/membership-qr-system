@@ -170,4 +170,35 @@ router.delete('/portal/menu/:id', async (req: Request, res: Response, next: Next
   } catch (err) { next(err); }
 });
 
+// ── Merchant Portal: Withdraw request ─────────────────────────────────────
+router.post('/portal/withdraw', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const auth = verifyMerchantToken(req, res);
+    if (!auth) return;
+    const { bank_name, bank_account, amount } = req.body;
+    if (!bank_name || !bank_account || !amount) {
+      res.status(400).json({ success: false, error: 'Thiếu thông tin rút tiền.' }); return;
+    }
+    const id = uuidv4();
+    const now = new Date().toISOString();
+    await db.execute(
+      `INSERT INTO withdraw_requests (id, merchant_id, requested_by, amount, bank_name, bank_account, status, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6,'PENDING',$7,$7)`,
+      [id, auth.merchantId, auth.userId, Number(amount), bank_name, bank_account, now]
+    );
+    res.json({ success: true, data: { id, status: 'PENDING' } });
+  } catch (err) { next(err); }
+});
+
+router.get('/portal/withdrawals', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const auth = verifyMerchantToken(req, res);
+    if (!auth) return;
+    const items = await db.query(
+      `SELECT * FROM withdraw_requests WHERE merchant_id = $1 ORDER BY created_at DESC LIMIT 20`,
+      [auth.merchantId]
+    );
+    res.json({ success: true, data: items });
+  } catch (err) { next(err); }
+});
+
 export default router;
