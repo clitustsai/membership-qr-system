@@ -21,36 +21,45 @@ async function fetchMenuForToken(token: string): Promise<MenuItem[]> {
   return [];
 }
 
-// ── Demo menu data per venue token (fallback) ──────────────────────────────
-const VENUE_MENUS: Record<string, { id: string; name: string; price: number; unit: string }[]> = {
+// ── Demo menu data per venue token (fallback, multilingual) ───────────────
+type MenuItemLang = { id: string; name: Record<string,string>; price: number; unit: Record<string,string> };
+
+const VENUE_MENUS_ML: Record<string, MenuItemLang[]> = {
   'BRANCH_QR:hoang_yen_q1': [
-    { id: 'm1', name: 'Lẩu Thái hải sản', price: 380000, unit: '/nồi' },
-    { id: 'm2', name: 'Gỏi cuốn tôm thịt (6 cuốn)', price: 85000, unit: '/phần' },
-    { id: 'm3', name: 'Cơm chiên dương châu', price: 75000, unit: '/phần' },
-    { id: 'm4', name: 'Nước ngọt / bia lon', price: 25000, unit: '/lon' },
-    { id: 'm5', name: 'Chè thái trân châu', price: 45000, unit: '/ly' },
+    { id:'m1', name:{vi:'Lẩu Thái hải sản',en:'Thai Seafood Hotpot',zh:'泰式海鲜火锅'}, price:380000, unit:{vi:'/nồi',en:'/pot',zh:'/锅'} },
+    { id:'m2', name:{vi:'Gỏi cuốn tôm thịt (6 cuốn)',en:'Fresh Prawn Rolls (6pcs)',zh:'虾肉春卷 (6个)'}, price:85000, unit:{vi:'/phần',en:'/portion',zh:'/份'} },
+    { id:'m3', name:{vi:'Cơm chiên dương châu',en:'Yang Chow Fried Rice',zh:'扬州炒饭'}, price:75000, unit:{vi:'/phần',en:'/portion',zh:'/份'} },
+    { id:'m4', name:{vi:'Nước ngọt / bia lon',en:'Soft Drink / Beer',zh:'饮料 / 罐装啤酒'}, price:25000, unit:{vi:'/lon',en:'/can',zh:'/罐'} },
+    { id:'m5', name:{vi:'Chè thái trân châu',en:'Thai Bubble Tea',zh:'泰式珍珠奶茶'}, price:45000, unit:{vi:'/ly',en:'/cup',zh:'/杯'} },
   ],
   'BRANCH_QR:kingdom_ktv_hbt': [
-    { id: 'k1', name: 'Phòng KTV VIP (1h)', price: 350000, unit: '/giờ' },
-    { id: 'k2', name: 'Phòng KTV Standard (1h)', price: 200000, unit: '/giờ' },
-    { id: 'k3', name: 'Combo bia Tiger 6 lon', price: 150000, unit: '/combo' },
-    { id: 'k4', name: 'Mồi ăn kèm (đĩa trái cây)', price: 120000, unit: '/đĩa' },
-    { id: 'k5', name: 'Nước suối / nước ngọt', price: 20000, unit: '/chai' },
+    { id:'k1', name:{vi:'Phòng KTV VIP (1h)',en:'VIP KTV Room (1hr)',zh:'VIP KTV包厢 (1小时)'}, price:350000, unit:{vi:'/giờ',en:'/hr',zh:'/小时'} },
+    { id:'k2', name:{vi:'Phòng KTV Standard (1h)',en:'Standard KTV Room (1hr)',zh:'标准KTV包厢 (1小时)'}, price:200000, unit:{vi:'/giờ',en:'/hr',zh:'/小时'} },
+    { id:'k3', name:{vi:'Combo bia Tiger 6 lon',en:'Tiger Beer Pack (6 cans)',zh:'虎牌啤酒套餐 (6罐)'}, price:150000, unit:{vi:'/combo',en:'/pack',zh:'/套'} },
+    { id:'k4', name:{vi:'Mồi ăn kèm (đĩa trái cây)',en:'Fruit Platter',zh:'水果拼盘'}, price:120000, unit:{vi:'/đĩa',en:'/plate',zh:'/盘'} },
+    { id:'k5', name:{vi:'Nước suối / nước ngọt',en:'Water / Soft Drink',zh:'矿泉水 / 饮料'}, price:20000, unit:{vi:'/chai',en:'/bottle',zh:'/瓶'} },
   ],
   'BRANCH_QR:annam_spa_td': [
-    { id: 's1', name: 'Massage body toàn thân 90p', price: 350000, unit: '/người' },
-    { id: 's2', name: 'Massage đá nóng 60p', price: 280000, unit: '/người' },
-    { id: 's3', name: 'Chăm sóc da mặt cơ bản', price: 200000, unit: '/lần' },
-    { id: 's4', name: 'Ngâm chân thảo dược 30p', price: 90000, unit: '/người' },
-    { id: 's5', name: 'Combo couple (2 người)', price: 650000, unit: '/combo' },
+    { id:'s1', name:{vi:'Massage body toàn thân 90p',en:'Full Body Massage 90min',zh:'全身按摩 90分钟'}, price:350000, unit:{vi:'/người',en:'/person',zh:'/人'} },
+    { id:'s2', name:{vi:'Massage đá nóng 60p',en:'Hot Stone Massage 60min',zh:'热石按摩 60分钟'}, price:280000, unit:{vi:'/người',en:'/person',zh:'/人'} },
+    { id:'s3', name:{vi:'Chăm sóc da mặt cơ bản',en:'Basic Facial Treatment',zh:'基础护肤疗程'}, price:200000, unit:{vi:'/lần',en:'/session',zh:'/次'} },
+    { id:'s4', name:{vi:'Ngâm chân thảo dược 30p',en:'Herbal Foot Soak 30min',zh:'草药足浴 30分钟'}, price:90000, unit:{vi:'/người',en:'/person',zh:'/人'} },
+    { id:'s5', name:{vi:'Combo couple (2 người)',en:'Couple Package (2 persons)',zh:'情侣套餐 (2人)'}, price:650000, unit:{vi:'/combo',en:'/pack',zh:'/套'} },
   ],
 };
+
+function getLocalizedMenu(token: string, lang: string): MenuItem[] {
+  const items = VENUE_MENUS_ML[token];
+  if (!items) return [];
+  const l = (lang === 'zh' || lang === 'en') ? lang : 'vi';
+  return items.map(i => ({ id: i.id, name: i.name[l] || i.name.vi, price: i.price, unit: i.unit[l] || i.unit.vi }));
+}
 
 type MenuItem = { id: string; name: string; price: number; unit: string };
 type VenueItem = { id: string; name: string; branchName: string; token: string; amount: number; category: string };
 
 export const MemberScanQRScreen: React.FC = () => {
-  const { t, goBack, navigateTo, showToast } = useApp();
+  const { t, language, goBack, navigateTo, showToast } = useApp();
   const [torchOn, setTorchOn] = useState(false);
 
   // Menu picker state
@@ -66,7 +75,10 @@ export const MemberScanQRScreen: React.FC = () => {
 
   const [sampleVenues, setSampleVenues] = useState<VenueItem[]>(getSampleVenuesDefault);
 
-  useEffect(() => { setSampleVenues(getSampleVenuesDefault()); }, [t]);
+  useEffect(() => {
+    setSampleVenues(getSampleVenuesDefault());
+    setApiMenuOverride({});
+  }, [t]);
 
   useEffect(() => {
     (async () => {
@@ -93,7 +105,7 @@ export const MemberScanQRScreen: React.FC = () => {
     setSelectedVenue(venue);
     setQuantities({});
     setMenuVisible(true);
-    // Try loading live menu from merchant portal
+    // Try loading live menu from merchant portal first
     const apiItems = await fetchMenuForToken(venue.token);
     if (apiItems.length > 0) {
       setApiMenuOverride((prev) => ({ ...prev, [venue.token]: apiItems }));
@@ -108,7 +120,7 @@ export const MemberScanQRScreen: React.FC = () => {
   };
 
   const menuItems = selectedVenue
-    ? (apiMenuOverride[selectedVenue.token] || VENUE_MENUS[selectedVenue.token] || [])
+    ? (apiMenuOverride[selectedVenue.token] || getLocalizedMenu(selectedVenue.token, language) || [])
     : [];
   const totalAmount = menuItems.reduce((sum, item) => sum + item.price * (quantities[item.id] || 0), 0);
   const selectedCount = Object.values(quantities).reduce((s, q) => s + q, 0);

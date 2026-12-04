@@ -54,9 +54,27 @@ router.post('/portal/register', async (req: Request, res: Response, next: NextFu
 
     // Create merchant
     const merchantId = uuidv4();
+    // Map biz_type to category
+    const { biz_type } = req.body;
+    let categoryId: string | null = null;
+    if (biz_type) {
+      const catMap: Record<string, string> = { restaurant: 'RESTAURANT', ktv: 'KTV', spa: 'MASSAGE', other: '' };
+      const catCode = catMap[biz_type] || '';
+      if (catCode) {
+        const cat = await db.queryOne(`SELECT id FROM categories WHERE code = $1`, [catCode]);
+        categoryId = cat?.id || null;
+      }
+    }
+    const coverImages: Record<string, string> = {
+      restaurant: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
+      ktv: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80',
+      spa: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80',
+      other: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80',
+    };
+    const coverImage = coverImages[biz_type || 'other'] || coverImages.other;
     await db.execute(
-      `INSERT INTO merchants (id, name, translations, status) VALUES ($1,$2,$3,'ACTIVE')`,
-      [merchantId, merchant_name.trim(), JSON.stringify({ vi: merchant_name.trim(), en: merchant_name.trim(), zh: merchant_name.trim() })]
+      `INSERT INTO merchants (id, name, translations, status, category_id, cover_image) VALUES ($1,$2,$3,'ACTIVE',$4,$5)`,
+      [merchantId, merchant_name.trim(), JSON.stringify({ vi: merchant_name.trim(), en: merchant_name.trim(), zh: merchant_name.trim() }), categoryId, coverImage]
     );
 
     // Create branch
