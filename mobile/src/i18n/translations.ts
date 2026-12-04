@@ -277,6 +277,11 @@ export const translations = {
     scanSecurityCaption: 'Hệ thống chỉ trừ tiền sau khi bạn xem chi tiết và xác nhận bằng PIN',
     torchOnToast: 'Đã bật đèn pin',
     torchOffToast: 'Đã tắt đèn pin',
+    menuViewServices: '→ Chọn dịch vụ & đặt gọi',
+    menuTotal: 'Tổng cộng',
+    menuItems: 'món',
+    menuConfirmOrder: 'Thanh toán',
+    menuSelectAtLeastOne: 'Vui lòng chọn ít nhất 1 món',
 
     // Discover
     discoverTitle: 'Dịch vụ & Cơ sở đối tác',
@@ -569,6 +574,11 @@ export const translations = {
     scanSecurityCaption: 'Payment is only deducted after you review details and confirm with PIN',
     torchOnToast: 'Torch on',
     torchOffToast: 'Torch off',
+    menuViewServices: '→ View menu & order',
+    menuTotal: 'Total',
+    menuItems: 'item(s)',
+    menuConfirmOrder: 'Pay Now',
+    menuSelectAtLeastOne: 'Please select at least 1 item',
 
     // Discover
     discoverTitle: 'Services & Partner Venues',
@@ -883,6 +893,11 @@ export const translations = {
     scanSecurityCaption: '仅在您查看详情并输入PIN确认后才会扣款',
     torchOnToast: '闪光灯已开启',
     torchOffToast: '闪光灯已关闭',
+    menuViewServices: '→ 查看菜单并点单',
+    menuTotal: '合计',
+    menuItems: '件',
+    menuConfirmOrder: '立即支付',
+    menuSelectAtLeastOne: '请至少选择1个项目',
 
     // Discover
     discoverTitle: '服务与合作商户',
