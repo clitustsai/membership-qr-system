@@ -1818,6 +1818,7 @@
 
     async function loadOwnerCashiers() {
       try {
+        const dict = I18N[currentLocale] || I18N.vi;
         const res = await apiFetch('/admin/users');
         const cashiers = (res.data || []).filter(u =>
           u.roles?.some(r => r.role === 'CASHIER' && (!currentMerchantId || r.merchant_id === currentMerchantId))
