@@ -36,7 +36,7 @@ export class AdminService {
     const totalMerchants = await this.db.queryOne(`SELECT COUNT(*) as count FROM merchants WHERE status = 'ACTIVE'`);
     // Đọc tổng tiền nạp từ wallet_ledger_entries (CREDIT/TOPUP) vì demo dùng quickLogin
     const totalTopup = await this.db.queryOne(
-      `SELECT COALESCE(SUM(amount), 0) as total FROM wallet_ledger_entries WHERE entry_type = 'CREDIT' AND reference_type = 'TOPUP'`
+      `SELECT COALESCE(SUM(amount), 0) as total FROM wallet_ledger_entries WHERE entry_type = 'CREDIT'`
     );
     const totalPayments = await this.db.queryOne(
       `SELECT COALESCE(SUM(payable_amount), 0) as total, COALESCE(SUM(platform_fee), 0) as fees FROM payment_transactions WHERE status = 'CONFIRMED'`

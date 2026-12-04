@@ -88,7 +88,7 @@ export const MemberTopupModal: React.FC = () => {
     setIsQrModalVisible(false);
     setIsListening(false);
     showToast(
-      `Nạp thành công +${formatVND(orderDetails.amount)}! Thưởng thêm +${formatVND(bonus)}.`,
+      `${t.topupSuccessNotice} +${formatVND(orderDetails.amount)}`,
       'success'
     );
     goBack();
@@ -153,8 +153,8 @@ export const MemberTopupModal: React.FC = () => {
                     </Text>
                     <Text style={styles.pkgSubText}>
                       {pkg.bonusAmount > 0
-                        ? `${t.bonusText}: +${formatVND(pkg.bonusAmount)} · Tổng: ${formatVND(totalCredit)}`
-                        : `Tổng giá trị sử dụng: ${formatVND(pkg.amount)}`}
+                        ? `${t.bonusText}: +${formatVND(pkg.bonusAmount)} · ${t.topupTotalLabel} ${formatVND(totalCredit)}`
+                        : `${t.topupTotalLabel} ${formatVND(pkg.amount)}`}
                     </Text>
                   </View>
 
