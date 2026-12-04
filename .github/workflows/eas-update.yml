@@ -1,0 +1,29 @@
+name: EAS Update (OTA)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'mobile/**'
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: mobile
+
+      - name: Publish OTA update
+        run: npx eas-cli update --branch production --message "${{ github.event.head_commit.message }}" --environment production --non-interactive
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
