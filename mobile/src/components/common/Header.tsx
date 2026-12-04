@@ -35,6 +35,7 @@ export const Header: React.FC<HeaderProps> = ({
     language,
     setLanguage,
     goBack,
+    t,
   } = useApp();
 
   const isDark = variant === 'dark';
