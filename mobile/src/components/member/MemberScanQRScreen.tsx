@@ -7,7 +7,21 @@ import { SafeContainer } from '../common/SafeContainer';
 import { Header } from '../common/Header';
 import { Api } from '../../services/api';
 
-// ── Demo menu data per venue token ─────────────────────────────────────────
+// ── Fetch menu items from API ──────────────────────────────────────────────
+import { Config } from '../../constants/config';
+
+async function fetchMenuForToken(token: string): Promise<MenuItem[]> {
+  try {
+    const res = await fetch(`${Config.API_URL}/menu/by-token/${encodeURIComponent(token)}`);
+    const json = await res.json();
+    if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+      return json.data.map((d: any) => ({ id: d.id, name: d.name, price: Number(d.price), unit: d.unit || '' }));
+    }
+  } catch { /* fall through to hardcode */ }
+  return [];
+}
+
+// ── Demo menu data per venue token (fallback) ──────────────────────────────
 const VENUE_MENUS: Record<string, { id: string; name: string; price: number; unit: string }[]> = {
   'BRANCH_QR:hoang_yen_q1': [
     { id: 'm1', name: 'Lẩu Thái hải sản', price: 380000, unit: '/nồi' },
@@ -73,10 +87,17 @@ export const MemberScanQRScreen: React.FC = () => {
     })();
   }, []);
 
-  const openMenu = (venue: VenueItem) => {
+  const [apiMenuOverride, setApiMenuOverride] = useState<Record<string, MenuItem[]>>({});
+
+  const openMenu = async (venue: VenueItem) => {
     setSelectedVenue(venue);
     setQuantities({});
     setMenuVisible(true);
+    // Try loading live menu from merchant portal
+    const apiItems = await fetchMenuForToken(venue.token);
+    if (apiItems.length > 0) {
+      setApiMenuOverride((prev) => ({ ...prev, [venue.token]: apiItems }));
+    }
   };
 
   const changeQty = (itemId: string, delta: number) => {
@@ -86,7 +107,9 @@ export const MemberScanQRScreen: React.FC = () => {
     });
   };
 
-  const menuItems = selectedVenue ? (VENUE_MENUS[selectedVenue.token] || []) : [];
+  const menuItems = selectedVenue
+    ? (apiMenuOverride[selectedVenue.token] || VENUE_MENUS[selectedVenue.token] || [])
+    : [];
   const totalAmount = menuItems.reduce((sum, item) => sum + item.price * (quantities[item.id] || 0), 0);
   const selectedCount = Object.values(quantities).reduce((s, q) => s + q, 0);
 

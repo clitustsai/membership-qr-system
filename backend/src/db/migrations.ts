@@ -273,6 +273,20 @@ export async function runMigrations(db: DBClient): Promise<void> {
       created_at TEXT DEFAULT (datetime('now')),
       updated_at TEXT DEFAULT (datetime('now'))
     )`,
+    `CREATE TABLE IF NOT EXISTS merchant_menu_items (
+      id TEXT PRIMARY KEY,
+      merchant_id TEXT NOT NULL,
+      branch_id TEXT,
+      name TEXT NOT NULL,
+      description TEXT,
+      price REAL NOT NULL DEFAULT 0,
+      unit TEXT DEFAULT '',
+      category TEXT DEFAULT '',
+      is_active INTEGER DEFAULT 1,
+      sort_order INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now'))
+    )`,
   ];
   for (const alterSql of alterStatements) {
     try {

@@ -8,6 +8,7 @@ import paymentRoutes from './modules/payments/payment.routes.js';
 import merchantRoutes from './modules/merchants/merchant.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
 import webhookRoutes from './modules/webhooks/sepay.routes.js';
+import menuRoutes from './modules/menu/menu.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -57,6 +58,7 @@ export function createApp() {
   app.use('/api/merchants', merchantRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/webhooks', webhookRoutes);
+  app.use('/api/menu', menuRoutes);
 
   // Web Admin Hosted by Backend (Port 5000 /admin)
   const adminStaticDir = path.resolve(__dirname, '../public/admin');
@@ -64,6 +66,14 @@ export function createApp() {
   app.get('/admin', (req, res) => {
     res.sendFile(path.join(adminStaticDir, 'index.html'));
   });
+
+  // Merchant Portal
+  const merchantStaticDir = path.resolve(__dirname, '../public/merchant');
+  app.use('/merchant', express.static(merchantStaticDir));
+  app.get('/merchant', (req, res) => {
+    res.sendFile(path.join(merchantStaticDir, 'index.html'));
+  });
+
   app.get('/', (req, res) => {
     res.redirect('/admin');
   });
