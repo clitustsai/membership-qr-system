@@ -13,7 +13,7 @@ import { Api } from '../../services/api';
 import { TopupPackage } from '../../types';
 
 export const MemberTopupModal: React.FC = () => {
-  const { t, goBack, updateBalance, showToast } = useApp();
+  const { t, goBack, updateBalance, showToast, refreshUserData } = useApp();
 
   const [packages, setPackages] = useState<TopupPackage[]>([]);
   const [selectedPkgId, setSelectedPkgId] = useState<string>('pkg-2');
@@ -28,6 +28,73 @@ export const MemberTopupModal: React.FC = () => {
     transferContent: string;
   } | null>(null);
   const [isListening, setIsListening] = useState<boolean>(false);
+
+  // SSE listener: auto-detect when SePay webhook completes the topup
+  useEffect(() => {
+    if (!isListening || !orderDetails?.orderCode) return;
+
+    let sseSource: any = null;
+    let closed = false;
+
+    const setupSSE = async () => {
+      try {
+        const { Config } = await import('../../constants/config');
+        const baseUrl = (Config.API_URL as string).replace('/api', '');
+        const sseUrl = `${baseUrl}/api/topup/sse/${orderDetails.orderCode}`;
+
+        // React Native doesn't have built-in EventSource — use fetch-based polling as fallback
+        // Try native EventSource (Expo/RN polyfill) if available
+        const GlobalES = (global as any).EventSource;
+        if (!GlobalES) return; // fallback: polling handled by getOrderStatus below
+
+        sseSource = new GlobalES(sseUrl);
+
+        sseSource.addEventListener('TOPUP_SUCCESS', async (event: any) => {
+          if (closed) return;
+          try {
+            const data = JSON.parse(event.data || '{}');
+            closed = true;
+            sseSource?.close();
+            setIsListening(false);
+            setIsQrModalVisible(false);
+            await refreshUserData();
+            showToast(`${t.topupSuccessNotice} +${Number(data.amount || 0).toLocaleString('vi-VN')} đ`, 'success');
+            goBack();
+          } catch { /* ignore */ }
+        });
+
+        sseSource.addEventListener('error', () => {
+          sseSource?.close();
+        });
+      } catch { /* SSE not supported, polling handles it */ }
+    };
+
+    setupSSE();
+
+    // Polling fallback every 5s when SSE not available
+    const pollInterval = setInterval(async () => {
+      if (closed) { clearInterval(pollInterval); return; }
+      try {
+        const status = await Api.getOrderStatus(orderDetails.orderCode);
+        if (status?.status === 'COMPLETED') {
+          closed = true;
+          clearInterval(pollInterval);
+          sseSource?.close();
+          setIsListening(false);
+          setIsQrModalVisible(false);
+          await refreshUserData();
+          showToast(`${t.topupSuccessNotice} +${formatVND(orderDetails.amount)}`, 'success');
+          goBack();
+        }
+      } catch { /* ignore poll errors */ }
+    }, 5000);
+
+    return () => {
+      closed = true;
+      clearInterval(pollInterval);
+      sseSource?.close();
+    };
+  }, [isListening, orderDetails?.orderCode]);
 
   useEffect(() => {
     (async () => {
@@ -77,16 +144,12 @@ export const MemberTopupModal: React.FC = () => {
 
   const handleSimulateSuccess = async () => {
     if (!orderDetails) return;
-    const pkg = packages.find((p) => p.amount === orderDetails.amount);
-    const bonus = pkg ? pkg.bonusAmount : Math.floor(orderDetails.amount * 0.05);
 
-    // Call backend to actually update DB balance (so admin sees it too)
+    // Call backend to actually process the topup in DB
     await Api.simulateTopup(orderDetails.orderCode);
 
-    updateBalance(orderDetails.amount, false);
-    if (bonus > 0) {
-      updateBalance(bonus, true);
-    }
+    // Sync real balance from server instead of guessing locally
+    await refreshUserData();
 
     setIsQrModalVisible(false);
     setIsListening(false);

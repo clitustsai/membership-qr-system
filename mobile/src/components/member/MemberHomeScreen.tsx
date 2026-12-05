@@ -14,6 +14,8 @@ export const MemberHomeScreen: React.FC = () => {
     t,
     navigateTo,
     refreshUserData,
+    isBalanceHidden,
+    toggleBalanceVisibility,
   } = useApp();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -86,16 +88,43 @@ export const MemberHomeScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} />}
       >
-        {/* Wallet Card - chỉ hiện nút Nạp tiền */}
+        {/* Wallet Card */}
         <View style={styles.walletCard}>
-          <TouchableOpacity
-            onPress={() => navigateTo('B02_TOPUP')}
-            activeOpacity={0.85}
-            style={[styles.topupHeroBtn, { alignSelf: 'stretch' }]}
-          >
-            <Ionicons name="add" size={17} color={Colors.onTertiary} />
-            <Text style={styles.topupHeroText}>{t.topupBtn}</Text>
-          </TouchableOpacity>
+          <View style={styles.walletTopRow}>
+            <View style={styles.walletLabelGroup}>
+              <Ionicons name="wallet-outline" size={16} color={Colors.primaryContainer} />
+              <Text style={styles.walletLabel}>{t.walletBalance || 'Số dư ví'}</Text>
+            </View>
+            <TouchableOpacity onPress={toggleBalanceVisibility} style={styles.eyeBtn}>
+              <Ionicons
+                name={isBalanceHidden ? 'eye-off-outline' : 'eye-outline'}
+                size={20}
+                color={Colors.primaryContainer}
+              />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.walletBottomRow}>
+            <View style={styles.walletBalanceCol}>
+              <Text style={styles.balanceText}>
+                {isBalanceHidden ? '••••••' : formatVND(wallet?.balance)}
+              </Text>
+              {(wallet?.promotionalBalance ?? 0) > 0 && (
+                <Text style={styles.promoText}>
+                  {t.promoBalance || 'Ưu đãi'}: +{formatVND(wallet?.promotionalBalance)}
+                </Text>
+              )}
+            </View>
+
+            <TouchableOpacity
+              onPress={() => navigateTo('B02_TOPUP')}
+              activeOpacity={0.85}
+              style={styles.topupHeroBtn}
+            >
+              <Ionicons name="add" size={17} color={Colors.onTertiary} />
+              <Text style={styles.topupHeroText}>{t.topupBtn}</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Stitch B01 Quick Actions (3 Cards) */}

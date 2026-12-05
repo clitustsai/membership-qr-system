@@ -68,6 +68,14 @@ export class TopupController {
     try {
       if (!req.user) { res.status(401).json({ success: false, error: 'Unauthorized' }); return; }
       const { order_code } = req.params;
+
+      // Fetch the order first to get the correct amount
+      const order = await topupService.getOrderStatus(order_code);
+      if (!order) {
+        res.status(404).json({ success: false, error: 'Order not found' });
+        return;
+      }
+
       // Trigger the same webhook processing as a real SePay payment
       const result = await topupService.processSepayWebhook({
         id: Date.now(),
@@ -79,7 +87,7 @@ export class TopupController {
         content: order_code,
         transferType: 'in',
         description: `SIMULATE ${order_code}`,
-        transferAmount: 0, // will be read from order
+        transferAmount: order.amount, // use actual order amount
         referenceCode: order_code,
         accumulated: 0,
       });
