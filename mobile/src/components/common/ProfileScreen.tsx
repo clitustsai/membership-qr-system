@@ -43,7 +43,7 @@ export const ProfileScreen: React.FC = () => {
           <View style={styles.infoRow}><Text style={styles.infoLabel}>{t.profilePhoneLabel}</Text><Text style={[styles.infoValue, styles.tabular]}>{user?.phone || t.profilePhoneEmpty}</Text></View>
           <View style={styles.infoRow}><Text style={styles.infoLabel}>{t.profileStatusLabel}</Text><View style={styles.statusBadge}><Text style={styles.statusText}>{t.profileStatusActive}</Text></View></View>
 
-          {isStaffOrOwner ? (<><View style={styles.infoRow}><Text style={styles.infoLabel}>{t.profileMerchantLabel}</Text><Text style={styles.infoValue}>{user?.merchantName || 'Kingdom KTV Luxury'}</Text></View>{user?.branchName ? <View style={styles.infoRow}><Text style={styles.infoLabel}>{t.profileBranchLabel}</Text><Text style={styles.infoValue}>{user.branchName}</Text></View> : null}</>) : (<><View style={styles.infoRow}><Text style={styles.infoLabel}>{t.profileWalletLabel}</Text><Text style={[styles.infoValue, styles.tabular, { color: Colors.primary }]}>{formatVND(wallet?.balance)}</Text></View><View style={styles.infoRow}><Text style={styles.infoLabel}>{t.profilePromoLabel}</Text><Text style={[styles.infoValue, styles.tabular, { color: Colors.goldDark }]}>{formatVND(wallet?.promotionalBalance)}</Text></View></>)}
+          {isStaffOrOwner ? (<><View style={styles.infoRow}><Text style={styles.infoLabel}>{t.profileMerchantLabel}</Text><Text style={styles.infoValue}>{user?.merchantName || 'Kingdom KTV Luxury'}</Text></View>{user?.branchName ? <View style={styles.infoRow}><Text style={styles.infoLabel}>{t.profileBranchLabel}</Text><Text style={styles.infoValue}>{user.branchName}</Text></View> : null}</>) : null}
         </View>
 
         <View style={styles.infoCard}>
