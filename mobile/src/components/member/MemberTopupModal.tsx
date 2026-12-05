@@ -75,10 +75,13 @@ export const MemberTopupModal: React.FC = () => {
     showToast(`Đã sao chép ${label}: ${text}`, 'success');
   };
 
-  const handleSimulateSuccess = () => {
+  const handleSimulateSuccess = async () => {
     if (!orderDetails) return;
     const pkg = packages.find((p) => p.amount === orderDetails.amount);
     const bonus = pkg ? pkg.bonusAmount : Math.floor(orderDetails.amount * 0.05);
+
+    // Call backend to actually update DB balance (so admin sees it too)
+    await Api.simulateTopup(orderDetails.orderCode);
 
     updateBalance(orderDetails.amount, false);
     if (bonus > 0) {

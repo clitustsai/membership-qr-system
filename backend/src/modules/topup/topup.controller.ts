@@ -63,4 +63,29 @@ export class TopupController {
       next(err);
     }
   }
+
+  async simulateSuccess(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      if (!req.user) { res.status(401).json({ success: false, error: 'Unauthorized' }); return; }
+      const { order_code } = req.params;
+      // Trigger the same webhook processing as a real SePay payment
+      const result = await topupService.processSepayWebhook({
+        id: Date.now(),
+        gateway: 'MBBank',
+        transactionDate: new Date().toISOString(),
+        accountNumber: '0901234821',
+        subAccount: null,
+        code: order_code,
+        content: order_code,
+        transferType: 'in',
+        description: `SIMULATE ${order_code}`,
+        transferAmount: 0, // will be read from order
+        referenceCode: order_code,
+        accumulated: 0,
+      });
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
 }

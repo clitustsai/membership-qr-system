@@ -435,6 +435,14 @@ export const Api = {
     }
   },
 
+  async simulateTopup(orderCode: string) {
+    try {
+      await request<any>(`/topup/simulate/${orderCode}`, { method: 'POST' });
+    } catch {
+      // silent — local updateBalance already applied
+    }
+  },
+
   // Payments
   async payBranch(branchId: string, amount: number, pin: string) {
     if (await hasRealAuthToken()) {

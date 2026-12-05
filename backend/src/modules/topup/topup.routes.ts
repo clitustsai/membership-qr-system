@@ -11,5 +11,6 @@ router.post('/orders', authenticateJwt, (req, res, next) => controller.createOrd
 router.get('/order-status/:order_code', (req, res, next) => controller.getOrderStatus(req, res, next));
 router.get('/orders/:order_code', (req, res, next) => controller.getOrderStatus(req, res, next));
 router.get('/sse/:order_code', (req, res) => controller.listenOrderSSE(req, res));
+router.post('/simulate/:order_code', authenticateJwt, (req, res, next) => controller.simulateSuccess(req, res, next));
 
 export default router;
