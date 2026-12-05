@@ -86,24 +86,16 @@ export const MemberHomeScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} />}
       >
-        {/* Wallet Card - chỉ hiện nút Nạp tiền, không hiện số dư */}
+        {/* Wallet Card - chỉ hiện nút Nạp tiền */}
         <View style={styles.walletCard}>
-          <View style={styles.walletTopRow}>
-            <View style={styles.walletLabelGroup}>
-              <Ionicons name="wallet-outline" size={16} color={Colors.primaryContainer} />
-              <Text style={styles.walletLabel}>{t.availableBalance}</Text>
-            </View>
-          </View>
-          <View style={styles.walletBottomRow}>
-            <TouchableOpacity
-              onPress={() => navigateTo('B02_TOPUP')}
-              activeOpacity={0.85}
-              style={[styles.topupHeroBtn, { flex: 1 }]}
-            >
-              <Ionicons name="add" size={17} color={Colors.onTertiary} />
-              <Text style={styles.topupHeroText}>{t.topupBtn}</Text>
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            onPress={() => navigateTo('B02_TOPUP')}
+            activeOpacity={0.85}
+            style={[styles.topupHeroBtn, { alignSelf: 'stretch' }]}
+          >
+            <Ionicons name="add" size={17} color={Colors.onTertiary} />
+            <Text style={styles.topupHeroText}>{t.topupBtn}</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Stitch B01 Quick Actions (3 Cards) */}

@@ -13,7 +13,7 @@ import { Api } from '../../services/api';
 import { TopupPackage } from '../../types';
 
 export const MemberTopupModal: React.FC = () => {
-  const { wallet, t, goBack, updateBalance, showToast } = useApp();
+  const { t, goBack, updateBalance, showToast } = useApp();
 
   const [packages, setPackages] = useState<TopupPackage[]>([]);
   const [selectedPkgId, setSelectedPkgId] = useState<string>('pkg-2');
@@ -103,21 +103,6 @@ export const MemberTopupModal: React.FC = () => {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Compact Current Balance Card (Stitch B02) */}
-        <View style={styles.balanceSummaryCard}>
-          <View style={styles.balanceLeft}>
-            <View style={styles.balanceIconBox}>
-              <Ionicons name="wallet-outline" size={20} color={Colors.primary} />
-            </View>
-            <View>
-              <Text style={styles.balanceHint}>{t.currentBalanceLabelTopup}</Text>
-              <Text style={styles.balanceValue}>{formatVND(wallet?.balance ?? 2450000)}</Text>
-            </View>
-          </View>
-          <View style={styles.currencyPill}>
-            <Text style={styles.currencyText}>VND</Text>
-          </View>
-        </View>
 
         {/* Package Selection List (Stitch B02 Single-Column Cards with Radio/Check) */}
         <View style={styles.sectionBlock}>
