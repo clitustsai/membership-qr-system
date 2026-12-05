@@ -86,7 +86,7 @@ export const MemberHomeScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} />}
       >
-        {/* Stitch B01 Wallet Balance Hero Card */}
+        {/* Wallet Card - chỉ hiện nút Nạp tiền, không hiện số dư */}
         <View style={styles.walletCard}>
           <View style={styles.walletTopRow}>
             <View style={styles.walletLabelGroup}>
@@ -94,21 +94,11 @@ export const MemberHomeScreen: React.FC = () => {
               <Text style={styles.walletLabel}>{t.availableBalance}</Text>
             </View>
           </View>
-
           <View style={styles.walletBottomRow}>
-            <View style={styles.walletBalanceCol}>
-              <Text style={styles.balanceText}>
-                {formatVND(wallet?.balance ?? 0)}
-              </Text>
-              <Text style={styles.promoText}>
-                {t.promotionalBalance}: {formatVND(wallet?.promotionalBalance ?? 0)}
-              </Text>
-            </View>
-
             <TouchableOpacity
               onPress={() => navigateTo('B02_TOPUP')}
               activeOpacity={0.85}
-              style={styles.topupHeroBtn}
+              style={[styles.topupHeroBtn, { flex: 1 }]}
             >
               <Ionicons name="add" size={17} color={Colors.onTertiary} />
               <Text style={styles.topupHeroText}>{t.topupBtn}</Text>
