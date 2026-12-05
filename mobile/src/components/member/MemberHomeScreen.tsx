@@ -13,8 +13,6 @@ export const MemberHomeScreen: React.FC = () => {
     wallet,
     t,
     navigateTo,
-    isBalanceHidden,
-    toggleBalanceVisibility,
     refreshUserData,
   } = useApp();
 
@@ -95,27 +93,15 @@ export const MemberHomeScreen: React.FC = () => {
               <Ionicons name="wallet-outline" size={16} color={Colors.primaryContainer} />
               <Text style={styles.walletLabel}>{t.availableBalance}</Text>
             </View>
-            <TouchableOpacity
-              onPress={toggleBalanceVisibility}
-              style={styles.eyeBtn}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Ionicons
-                name={isBalanceHidden ? 'eye-off-outline' : 'eye-outline'}
-                size={18}
-                color={Colors.primaryContainer}
-              />
-            </TouchableOpacity>
           </View>
 
           <View style={styles.walletBottomRow}>
             <View style={styles.walletBalanceCol}>
               <Text style={styles.balanceText}>
-                {isBalanceHidden ? '•••••••• đ' : formatVND(wallet?.balance ?? 2450000)}
+                {formatVND(wallet?.balance ?? 0)}
               </Text>
               <Text style={styles.promoText}>
-                {t.promotionalBalance}:{' '}
-                {isBalanceHidden ? '•••••• đ' : formatVND(wallet ? wallet.promotionalBalance : 150000)}
+                {t.promotionalBalance}: {formatVND(wallet?.promotionalBalance ?? 0)}
               </Text>
             </View>
 
