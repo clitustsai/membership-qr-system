@@ -88,15 +88,6 @@ export class AdminService {
 
     const users = await this.db.query(sql, params);
     for (const u of users) {
-      // Nếu balance = 0, tự seed demo balance 2M (Render SQLite reset sau mỗi deploy)
-      if (Number(u.balance) === 0 && u.wallet_id) {
-        await this.db.execute(
-          `UPDATE member_wallets SET balance = 2000000, promotional_balance = 200000 WHERE id = $1`,
-          [u.wallet_id]
-        );
-        u.balance = 2000000;
-        u.promotional_balance = 200000;
-      }
       delete u.wallet_id;
       u.roles = await this.db.query(
         `SELECT ra.id, ra.role, ra.merchant_id, ra.branch_id,
@@ -314,6 +305,14 @@ export class AdminService {
     return updated;
   }
 
+  async deletePackage(actorUserId: string | undefined, id: string) {
+    const existing = await this.db.queryOne(`SELECT * FROM topup_packages WHERE id = $1`, [id]);
+    if (!existing) throw new Error('Gói nạp không tồn tại.');
+    await this.db.execute(`DELETE FROM topup_packages WHERE id = $1`, [id]);
+    await this.logAudit(actorUserId, 'DELETE_PACKAGE', 'TOPUP_PACKAGE', id, existing, null);
+    return { deleted: true, id };
+  }
+
   // Commission Rules
   async getCommissionRules() {
     return this.db.query(`SELECT * FROM commission_rules ORDER BY priority DESC`);
@@ -443,6 +442,15 @@ export class AdminService {
 
     await this.logAudit(actorUserId, `SETTLEMENT_${targetStatus}`, 'SETTLEMENT_BATCH', batch.id, batch, updated);
     return updated;
+  }
+
+  async deleteSettlementBatch(actorUserId: string | undefined, id: string) {
+    const batch = await this.db.queryOne(`SELECT * FROM settlement_batches WHERE id = $1`, [id]);
+    if (!batch) throw new Error('Kỳ đối soát không tồn tại.');
+    if (batch.status !== 'DRAFT') throw new Error('Chỉ có thể xoá kỳ đối soát ở trạng thái DRAFT.');
+    await this.db.execute(`DELETE FROM settlement_batches WHERE id = $1`, [id]);
+    await this.logAudit(actorUserId, 'DELETE_SETTLEMENT', 'SETTLEMENT_BATCH', id, batch, null);
+    return { deleted: true, id };
   }
 
   // Demo: Admin nạp/rút tiền ví trực tiếp

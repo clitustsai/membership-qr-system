@@ -41,6 +41,7 @@ router.delete('/roles/:roleId', requireRoles('ADMIN'), (req, res, next) => contr
 
 router.post('/packages', requireRoles('ADMIN'), (req, res, next) => controller.createPackage(req, res, next));
 router.patch('/packages/:id', requireRoles('ADMIN'), (req, res, next) => controller.updatePackage(req, res, next));
+router.delete('/packages/:id', requireRoles('ADMIN'), (req, res, next) => controller.deletePackage(req, res, next));
 
 router.get('/rules', requireRoles('ADMIN'), (req, res, next) => controller.getCommissionRules(req, res, next));
 router.get('/commission-rules', requireRoles('ADMIN'), (req, res, next) => controller.getCommissionRules(req, res, next));
@@ -52,6 +53,7 @@ router.post('/settlements/create', requireRoles('ADMIN'), (req, res, next) => co
 router.post('/settlements/:id/submit', requireRoles('ADMIN'), (req, res, next) => controller.submitSettlement(req, res, next));
 router.post('/settlements/:id/approve', requireRoles('ADMIN'), (req, res, next) => controller.approveSettlement(req, res, next));
 router.post('/settlements/:id/reject', requireRoles('ADMIN'), (req, res, next) => controller.rejectSettlement(req, res, next));
+router.delete('/settlements/:id', requireRoles('ADMIN'), (req, res, next) => controller.deleteSettlement(req, res, next));
 
 router.post('/withdraw-requests/:id/approve', requireRoles('ADMIN'), (req, res, next) => controller.approveWithdraw(req, res, next));
 

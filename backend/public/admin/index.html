@@ -153,6 +153,15 @@
               <span id="portal-merchant-badge" class="text-[11px] text-amber-700 font-semibold hidden"></span>
             </div>
           </div>
+          <!-- Role View Switcher (Admin only) -->
+          <div id="role-view-switcher" class="hidden items-center gap-1 ml-1">
+            <select onchange="switchViewRole(this.value)" id="role-view-select"
+              class="text-[11px] border border-border rounded-lg px-2 py-1 bg-surface text-text-primary font-semibold focus:outline-none focus:border-primary cursor-pointer">
+              <option value="ADMIN">🔑 Admin</option>
+              <option value="MERCHANT_OWNER">🏪 Chủ cơ sở</option>
+              <option value="CASHIER">💳 Thu ngân</option>
+            </select>
+          </div>
           <button type="button" onclick="logoutAdmin()" id="btn-logout-header" class="p-1.5 text-text-secondary hover:text-error hover:bg-error-container/40 rounded-lg transition ml-1">
             <span class="material-symbols-outlined text-lg">logout</span>
           </button>
@@ -350,6 +359,9 @@
         </div>
         <div class="flex items-center gap-2">
           <input type="text" id="user-search-input" oninput="loadUsersList()" class="px-3 py-2 text-xs border border-border rounded-xl bg-white w-56 focus:outline-none focus:border-primary" placeholder="Tìm email, tên, SĐT...">
+          <button onclick="loadUsersList()" class="px-3 py-2 border border-border rounded-xl text-xs font-semibold text-text-secondary hover:text-primary hover:border-primary flex items-center gap-1 transition" title="Làm mới danh sách">
+            <span class="material-symbols-outlined text-sm">refresh</span>
+          </button>
           <button onclick="openCreateUserModal()" class="px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow whitespace-nowrap">
             <span class="material-symbols-outlined text-sm">person_add</span>
             <span data-i18n="addUserBtn">Cấp tài khoản mới</span>
@@ -993,6 +1005,7 @@
 
     // ==================== ROLE STATE ====================
     let currentRole = localStorage.getItem('portal_role') || 'ADMIN';
+    let currentTrueRole = 'ADMIN'; // Role thật từ JWT, không thay đổi khi switch view
     let currentMerchantId = localStorage.getItem('portal_merchant_id') || null;
     let currentMerchantName = localStorage.getItem('portal_merchant_name') || null;
 
@@ -1035,6 +1048,33 @@
       // Điều hướng đến tab mặc định
       const defaultTab = allowedTabs[0];
       if (defaultTab) switchTab(defaultTab);
+
+      // Hiện role switcher chỉ khi đăng nhập bằng ADMIN thật (trueRole = ADMIN)
+      const switcher = document.getElementById('role-view-switcher');
+      if (switcher) {
+        if (currentTrueRole === 'ADMIN') {
+          switcher.classList.remove('hidden');
+          switcher.classList.add('flex');
+          const sel = document.getElementById('role-view-select');
+          if (sel) sel.value = currentRole;
+        } else {
+          switcher.classList.add('hidden');
+          switcher.classList.remove('flex');
+        }
+      }
+    }
+
+    function switchViewRole(role) {
+      currentRole = role;
+      // Nếu chuyển sang MERCHANT_OWNER, lấy merchant đầu tiên từ danh sách
+      if (role === 'MERCHANT_OWNER' && (!currentMerchantId) && window.cachedMerchants?.length) {
+        currentMerchantId = window.cachedMerchants[0].id;
+        currentMerchantName = window.cachedMerchants[0].name;
+      }
+      localStorage.setItem('portal_role', role);
+      applyRoleUI();
+      loadPortalData();
+      showToast((I18N[currentLocale] || I18N.vi).viewRoleToastFmt(role));
     }
 
     const I18N = {
@@ -1239,6 +1279,44 @@
         totalDiscountLabel: 'Tổng chiết khấu hội viên',
         noCashiersYet: 'Chưa có nhân viên thu ngân nào.',
         noTxInShift: 'Chưa có giao dịch nào trong ca.',
+        // Package actions
+        previewBtn: 'Preview',
+        deleteBtn2: 'Xoá',
+        confirmDeletePkg: (name) => `Xoá gói nạp "${name}"?\nThao tác này không thể hoàn tác!`,
+        pkgDeletedToast: (name) => `Đã xoá gói nạp "${name}"!`,
+        pkgToggleToast: 'Đã cập nhật trạng thái gói nạp!',
+        // Settlement actions
+        settleSendBtn: 'Gửi duyệt',
+        settleReviewBtn: 'Duyệt Maker-Checker',
+        settleApproveBtn: 'Phê duyệt',
+        settleClosedLabel: 'Đã chốt',
+        settleDeleteBtn: 'Xoá',
+        confirmDeleteSettle: (code) => `Xoá kỳ đối soát "${code}"?\nThao tác này không thể hoàn tác!`,
+        settleDeletedToast: 'Đã xoá kỳ đối soát!',
+        settleEmptyText: 'Chưa có kỳ đối soát nào trong DB.',
+        settleCreatedToast: 'Đã tạo kỳ đối soát mới trong cơ sở dữ liệu!',
+        settleSentToast: 'Đã chuyển trạng thái sang SUBMITTED!',
+        settleApprovedToast: 'Đã phê duyệt & cập nhật DB thành công!',
+        settleRejectedToast: 'Đã từ chối kỳ đối soát & lưu DB.',
+        // Toast messages
+        userCreatedToast: 'Đã tạo tài khoản & phân quyền trong DB!',
+        roleUpdatedToast: 'Đã cập nhật phân quyền thành công!',
+        statusUpdatedToast: 'Đã cập nhật trạng thái tài khoản!',
+        ruleUpdatedToast: 'Đã cập nhật chính sách phí!',
+        confirmDeleteUserFmt: (name) => `Xoá tài khoản "${name}"?\nThao tác này không thể hoàn tác!`,
+        userDeletedFmt: (name) => `Đã xoá tài khoản ${name}`,
+        viewRoleToastFmt: (role) => `Đang xem với vai trò: ${role}`,
+        withdrawProcessingLabel: 'Đang xử lý...',
+        withdrawApprovedToast: 'Đã duyệt giải ngân thành công! Tiền sẽ được chuyển trong 1-2 ngày làm việc.',
+        withdrawRefreshedToast: 'Đã làm mới danh sách yêu cầu rút tiền!',
+        fundWithdrawValidBank: 'Nhập tên ngân hàng và số tài khoản',
+        fundWithdrawValidAmount: 'Số tiền tối thiểu 100,000 đ',
+        withdrawValidBank: 'Vui lòng nhập tên ngân hàng và số tài khoản',
+        withdrawValidAmount: 'Số tiền rút tối thiểu 100,000 đ',
+        walletMinAmountToast: 'Số tiền tối thiểu 10,000 đ',
+        walletAdjustedFmt: (type, amt, bal) => `${type === 'TOPUP' ? 'Nạp' : 'Rút'} ${amt.toLocaleString('vi-VN')} đ thành công! Số dư mới: ${bal.toLocaleString('vi-VN')} đ`,
+        loginWelcomeFmt: (name, role) => { const r = { ADMIN: 'Admin', MERCHANT_OWNER: 'Chủ cơ sở', CASHIER: 'Thu ngân' }; return `Chào mừng ${name}! Vai trò: ${r[role] || role}`; },
+        txUnitGD: 'GD',
       },
       en: {
         loginHeading: 'INTERNAL ADMIN PORTAL',
@@ -1432,6 +1510,44 @@
         totalDiscountLabel: 'Total member discounts',
         noCashiersYet: 'No cashier staff yet.',
         noTxInShift: 'No transactions in this shift.',
+        // Package actions
+        previewBtn: 'Preview',
+        deleteBtn2: 'Delete',
+        confirmDeletePkg: (name) => `Delete package "${name}"?\nThis action cannot be undone!`,
+        pkgDeletedToast: (name) => `Package "${name}" deleted!`,
+        pkgToggleToast: 'Package status updated!',
+        // Settlement actions
+        settleSendBtn: 'Submit for Review',
+        settleReviewBtn: 'Maker-Checker Review',
+        settleApproveBtn: 'Approve',
+        settleClosedLabel: 'Closed',
+        settleDeleteBtn: 'Delete',
+        confirmDeleteSettle: (code) => `Delete settlement batch "${code}"?\nThis cannot be undone!`,
+        settleDeletedToast: 'Settlement batch deleted!',
+        settleEmptyText: 'No settlement batches in DB.',
+        settleCreatedToast: 'New settlement batch created in database!',
+        settleSentToast: 'Status updated to SUBMITTED!',
+        settleApprovedToast: 'Approved & synced to DB successfully!',
+        settleRejectedToast: 'Settlement batch rejected & saved to DB.',
+        // Toast messages
+        userCreatedToast: 'Account created & role assigned in DB!',
+        roleUpdatedToast: 'Role assignment updated successfully!',
+        statusUpdatedToast: 'Account status updated!',
+        ruleUpdatedToast: 'Fee policy updated!',
+        confirmDeleteUserFmt: (name) => `Delete account "${name}"?\nThis action cannot be undone!`,
+        userDeletedFmt: (name) => `Account ${name} deleted`,
+        viewRoleToastFmt: (role) => `Viewing as role: ${role}`,
+        withdrawProcessingLabel: 'Processing...',
+        withdrawApprovedToast: 'Payout approved! Transfer will complete within 1-2 business days.',
+        withdrawRefreshedToast: 'Withdrawal requests refreshed!',
+        fundWithdrawValidBank: 'Enter bank name and account number',
+        fundWithdrawValidAmount: 'Minimum amount is 100,000 đ',
+        withdrawValidBank: 'Please enter bank name and account number',
+        withdrawValidAmount: 'Minimum withdrawal is 100,000 đ',
+        walletMinAmountToast: 'Minimum amount is 10,000 đ',
+        walletAdjustedFmt: (type, amt, bal) => `${type === 'TOPUP' ? 'Topped up' : 'Withdrawn'} ${amt.toLocaleString('en-US')} đ. New balance: ${bal.toLocaleString('en-US')} đ`,
+        loginWelcomeFmt: (name, role) => { const r = { ADMIN: 'Admin', MERCHANT_OWNER: 'Merchant Owner', CASHIER: 'Cashier' }; return `Welcome ${name}! Role: ${r[role] || role}`; },
+        txUnitGD: 'Txns',
       },
       zh: {
         loginHeading: '内部后台管理系统',
@@ -1625,6 +1741,44 @@
         totalDiscountLabel: '会员折扣总额',
         noCashiersYet: '暂无收银员工。',
         noTxInShift: '本班次暂无交易记录。',
+        // Package actions
+        previewBtn: '预览',
+        deleteBtn2: '删除',
+        confirmDeletePkg: (name) => `确认删除套餐"${name}"？\n此操作不可撤销！`,
+        pkgDeletedToast: (name) => `套餐"${name}"已删除！`,
+        pkgToggleToast: '套餐状态已更新！',
+        // Settlement actions
+        settleSendBtn: '提交审批',
+        settleReviewBtn: 'Maker-Checker 审批',
+        settleApproveBtn: '批准',
+        settleClosedLabel: '已关闭',
+        settleDeleteBtn: '删除',
+        confirmDeleteSettle: (code) => `确认删除对账批次"${code}"？\n此操作不可撤销！`,
+        settleDeletedToast: '对账批次已删除！',
+        settleEmptyText: '数据库中暂无对账批次。',
+        settleCreatedToast: '新对账批次已创建至数据库！',
+        settleSentToast: '状态已更新为 SUBMITTED！',
+        settleApprovedToast: '已批准并同步至数据库！',
+        settleRejectedToast: '对账批次已驳回并保存至数据库。',
+        // Toast messages
+        userCreatedToast: '账户已创建并完成角色分配！',
+        roleUpdatedToast: '角色权限更新成功！',
+        statusUpdatedToast: '账户状态已更新！',
+        ruleUpdatedToast: '费率政策已更新！',
+        confirmDeleteUserFmt: (name) => `确认删除账户"${name}"？\n此操作不可撤销！`,
+        userDeletedFmt: (name) => `账户 ${name} 已删除`,
+        viewRoleToastFmt: (role) => `当前视图角色：${role}`,
+        withdrawProcessingLabel: '处理中...',
+        withdrawApprovedToast: '打款已批准！将在1-2个工作日内完成转账。',
+        withdrawRefreshedToast: '提现申请列表已刷新！',
+        fundWithdrawValidBank: '请输入银行名称和账号',
+        fundWithdrawValidAmount: '最低金额为 100,000 đ',
+        withdrawValidBank: '请输入银行名称和账号',
+        withdrawValidAmount: '最低提现金额为 100,000 đ',
+        walletMinAmountToast: '最低金额为 10,000 đ',
+        walletAdjustedFmt: (type, amt, bal) => `${type === 'TOPUP' ? '充值' : '提现'} ${amt.toLocaleString('zh-CN')} đ 成功！新余额：${bal.toLocaleString('zh-CN')} đ`,
+        loginWelcomeFmt: (name, role) => { const r = { ADMIN: '管理员', MERCHANT_OWNER: '商户老板', CASHIER: '收银员' }; return `欢迎 ${name}！当前角色：${r[role] || role}`; },
+        txUnitGD: '笔',
       }
     };
 
@@ -1761,7 +1915,7 @@
         applyRoleUI();
         loadPortalData();
         const roleLabels = { ADMIN: 'Admin', MERCHANT_OWNER: 'Chủ cơ sở', CASHIER: 'Thu ngân' };
-        showToast(`Chào mừng ${json.data.user.full_name || ''}! Vai trò: ${roleLabels[currentRole] || currentRole}`);
+        showToast((I18N[currentLocale] || I18N.vi).loginWelcomeFmt(json.data.user.full_name || '', currentRole));
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove('hidden');
@@ -2033,13 +2187,21 @@
       renderUsers(res.data || []);
     }
 
+    // Auto-refresh users list every 15 seconds to pick up topups
+    setInterval(() => {
+      const rolesPane = document.getElementById('pane-roles');
+      if (rolesPane && !rolesPane.classList.contains('hidden')) {
+        loadUsersList();
+      }
+    }, 15000);
+
     async function confirmDeleteUser(userId, userName, btn) {
       const dict = I18N[currentLocale] || I18N.vi;
-      if (!confirm(`Xoá tài khoản "${userName}"?\nThao tác này không thể hoàn tác!`)) return;
+      if (!confirm(dict.confirmDeleteUserFmt(userName))) return;
       btn.disabled = true;
       try {
         await apiFetch(`/admin/users/${userId}`, { method: 'DELETE' });
-        showToast(`Đã xoá tài khoản ${userName}`);
+        showToast(dict.userDeletedFmt(userName));
         await loadUsersList();
       } catch (err) {
         showToast(err.message, 'error');
@@ -2152,6 +2314,7 @@
 
     document.getElementById('form-role').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const dict = I18N[currentLocale] || I18N.vi;
       const userId = document.getElementById('role-user-id').value;
       const role = document.getElementById('role-select').value;
       const merchant_id = (role === 'CASHIER' || role === 'MERCHANT_OWNER') ? (document.getElementById('role-merchant-select').value || null) : null;
@@ -2170,13 +2333,13 @@
               branch_id
             })
           });
-          showToast('Đã tạo tài khoản & phân quyền trong DB!');
+          showToast(dict.userCreatedToast);
         } else {
           await apiFetch(`/admin/users/${userId}/role`, {
             method: 'POST',
             body: JSON.stringify({ role, merchant_id, branch_id, replaceExisting: true })
           });
-          showToast('Đã cập nhật phân quyền thành công!');
+          showToast(dict.roleUpdatedToast);
         }
         closeRoleModal();
         await loadAdminDashboardData();
@@ -2186,12 +2349,13 @@
     });
 
     async function toggleUserStatus(userId, nextStatus) {
+      const dict = I18N[currentLocale] || I18N.vi;
       try {
         await apiFetch(`/admin/users/${userId}/status`, {
           method: 'PATCH',
           body: JSON.stringify({ status: nextStatus })
         });
-        showToast('Đã cập nhật trạng thái tài khoản!');
+        showToast(dict.statusUpdatedToast);
         await loadUsersList();
       } catch (err) {
         showToast(err.message, 'error');
@@ -2218,9 +2382,12 @@
               </span>
             </td>
             <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
-              <button onclick="previewPackage('${p.name.replace(/'/g, "\\'")}', ${Number(p.amount)}, ${Number(p.bonus_amount)})" class="text-primary hover:underline font-semibold">Preview</button>
+              <button onclick="previewPackage('${p.name.replace(/'/g, "\\'")}', ${Number(p.amount)}, ${Number(p.bonus_amount)})" class="text-primary hover:underline font-semibold">${dict.previewBtn}</button>
               <button onclick="togglePackageActive('${p.id}', ${active ? 0 : 1})" class="text-text-secondary hover:text-text-primary font-semibold">
                 ${active ? dict.pauseBtn : dict.activateBtn}
+              </button>
+              <button onclick="confirmDeletePackage('${p.id}', '${p.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 border border-error text-error rounded-lg font-semibold hover:bg-error hover:text-white transition">
+                ${dict.deleteBtn2}
               </button>
             </td>
           </tr>
@@ -2238,6 +2405,32 @@
       document.getElementById('preview-pkg-bonus').textContent = '+' + bonus.toLocaleString('vi-VN') + ' đ';
       const pct = amount > 0 ? ((bonus / amount) * 100).toFixed(1) : '0';
       document.getElementById('preview-pkg-pct').textContent = `+${pct}%`;
+    }
+
+    async function confirmDeletePackage(pkgId, pkgName) {
+      const dict = I18N[currentLocale] || I18N.vi;
+      if (!confirm(dict.confirmDeletePkg(pkgName))) return;
+      try {
+        await apiFetch(`/admin/packages/${pkgId}`, { method: 'DELETE' });
+        showToast(dict.pkgDeletedToast(pkgName));
+        await loadAdminDashboardData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function togglePackageActive(id, nextActive) {
+      try {
+        await apiFetch(`/admin/packages/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ is_active: !!nextActive })
+        });
+        const dict = I18N[currentLocale] || I18N.vi;
+        showToast(dict.pkgToggleToast);
+        await loadAdminDashboardData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     }
 
     function openCreatePackageModal() {
@@ -2266,19 +2459,6 @@
         showToast(err.message, 'error');
       }
     });
-
-    async function togglePackageActive(id, nextActive) {
-      try {
-        await apiFetch(`/admin/packages/${id}`, {
-          method: 'PATCH',
-          body: JSON.stringify({ is_active: !!nextActive })
-        });
-        showToast('Đã cập nhật trạng thái gói nạp!');
-        await loadAdminDashboardData();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    }
 
     // ==================== RULES ====================
     function renderRules(rules) {
@@ -2312,12 +2492,13 @@
     }
 
     async function toggleRuleActive(id, nextActive) {
+      const dict = I18N[currentLocale] || I18N.vi;
       try {
         await apiFetch(`/admin/rules/${id}`, {
           method: 'PATCH',
           body: JSON.stringify({ is_active: !!nextActive })
         });
-        showToast('Đã cập nhật chính sách phí!');
+        showToast(dict.ruleUpdatedToast);
         await loadAdminDashboardData();
       } catch (err) {
         showToast(err.message, 'error');
@@ -2326,9 +2507,10 @@
 
     // ==================== SETTLEMENTS & MAKER-CHECKER (DB SYNCED) ====================
     function renderSettlements(items) {
+      const dict = I18N[currentLocale] || I18N.vi;
       const tbody = document.getElementById('settlement-table-tbody');
       if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-text-secondary">Chưa có kỳ đối soát nào trong DB.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-text-secondary">${dict.settleEmptyText}</td></tr>`;
         return;
       }
       tbody.innerHTML = items.map(s => {
@@ -2337,21 +2519,22 @@
         else if (s.status === 'SUBMITTED') statusClass = 'bg-warning-container text-warning';
         else if (s.status === 'REJECTED') statusClass = 'bg-error-container text-error';
 
-        let actionHtml = `<span class="text-text-tertiary text-[11px]">${s.reviewed_at ? new Date(s.reviewed_at).toLocaleDateString('vi-VN') : 'Đã chốt'}</span>`;
+        let actionHtml = `<span class="text-text-tertiary text-[11px]">${s.reviewed_at ? new Date(s.reviewed_at).toLocaleDateString() : dict.settleClosedLabel}</span>`;
         if (s.status === 'DRAFT') {
           actionHtml = `
-            <button onclick="submitDraftSettlement('${s.id}')" class="px-3 py-1 bg-secondary text-white text-[11px] font-semibold rounded-lg hover:bg-primary shadow-xs mr-1">Gửi duyệt</button>
-            <button onclick="openDrawer('${s.id}')" class="px-3 py-1 bg-primary text-white text-[11px] font-semibold rounded-lg hover:bg-primary-hover shadow-xs">Phê duyệt</button>
+            <button onclick="submitDraftSettlement('${s.id}')" class="px-3 py-1 bg-secondary text-white text-[11px] font-semibold rounded-lg hover:bg-primary shadow-xs mr-1">${dict.settleSendBtn}</button>
+            <button onclick="openDrawer('${s.id}')" class="px-3 py-1 bg-primary text-white text-[11px] font-semibold rounded-lg hover:bg-primary-hover shadow-xs mr-1">${dict.settleApproveBtn}</button>
+            <button onclick="confirmDeleteSettlement('${s.id}', '${s.batch_code}')" class="px-3 py-1 border border-error text-error text-[11px] font-semibold rounded-lg hover:bg-error hover:text-white transition">${dict.settleDeleteBtn}</button>
           `;
         } else if (s.status === 'SUBMITTED') {
-          actionHtml = `<button onclick="openDrawer('${s.id}')" class="px-3 py-1 bg-primary text-white text-[11px] font-semibold rounded-lg hover:bg-primary-hover shadow-xs">Duyệt Maker-Checker</button>`;
+          actionHtml = `<button onclick="openDrawer('${s.id}')" class="px-3 py-1 bg-primary text-white text-[11px] font-semibold rounded-lg hover:bg-primary-hover shadow-xs">${dict.settleReviewBtn}</button>`;
         }
 
         return `
           <tr class="hover:bg-surface-muted/50 transition">
             <td class="py-3 px-4 font-mono font-bold text-text-primary">${s.batch_code}</td>
             <td class="py-3 px-4 font-medium">${s.merchant_name || '-'}</td>
-            <td class="py-3 px-4 tabular-nums">${s.total_transactions || 0} GD</td>
+            <td class="py-3 px-4 tabular-nums">${s.total_transactions || 0} ${dict.txUnitGD}</td>
             <td class="py-3 px-4 font-semibold tabular-nums">${Number(s.total_gross || 0).toLocaleString('vi-VN')} đ</td>
             <td class="py-3 px-4 font-extrabold text-primary tabular-nums">${Number(s.total_net || 0).toLocaleString('vi-VN')} đ</td>
             <td class="py-3 px-4">
@@ -2364,14 +2547,27 @@
       }).join('');
     }
 
+    async function confirmDeleteSettlement(id, batchCode) {
+      const dict = I18N[currentLocale] || I18N.vi;
+      if (!confirm(dict.confirmDeleteSettle(batchCode))) return;
+      try {
+        await apiFetch(`/admin/settlements/${id}`, { method: 'DELETE' });
+        showToast(dict.settleDeletedToast);
+        await loadAdminDashboardData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
     async function createNewSettlementBatch() {
+      const dict = I18N[currentLocale] || I18N.vi;
       const merchantId = document.getElementById('settle-merchant-select').value;
       try {
         await apiFetch('/admin/settlements/create', {
           method: 'POST',
           body: JSON.stringify({ merchant_id: merchantId })
         });
-        showToast('Đã tạo kỳ đối soát mới trong cơ sở dữ liệu!');
+        showToast(dict.settleCreatedToast);
         await loadAdminDashboardData();
       } catch (err) {
         showToast(err.message, 'error');
@@ -2379,12 +2575,13 @@
     }
 
     async function submitDraftSettlement(id) {
+      const dict = I18N[currentLocale] || I18N.vi;
       try {
         await apiFetch(`/admin/settlements/${id}/submit`, {
           method: 'POST',
           body: JSON.stringify({ audit_note: 'Maker đã gửi hồ sơ đối soát chờ Checker phê duyệt.' })
         });
-        showToast('Đã chuyển trạng thái sang SUBMITTED!');
+        showToast(dict.settleSentToast);
         await loadAdminDashboardData();
       } catch (err) {
         showToast(err.message, 'error');
@@ -2410,6 +2607,7 @@
 
     async function actionApproveSettlement() {
       if (!activeSettlementId) return;
+      const dict = I18N[currentLocale] || I18N.vi;
       const note = document.getElementById('drawer-audit-note').value.trim();
       try {
         await apiFetch(`/admin/settlements/${activeSettlementId}/approve`, {
@@ -2417,7 +2615,7 @@
           body: JSON.stringify({ audit_note: note })
         });
         closeDrawer();
-        showToast('Đã phê duyệt & cập nhật DB thành công!');
+        showToast(dict.settleApprovedToast);
         await loadAdminDashboardData();
       } catch (err) {
         showToast(err.message, 'error');
@@ -2426,6 +2624,7 @@
 
     async function actionRejectSettlement() {
       if (!activeSettlementId) return;
+      const dict = I18N[currentLocale] || I18N.vi;
       const note = document.getElementById('drawer-audit-note').value.trim();
       try {
         await apiFetch(`/admin/settlements/${activeSettlementId}/reject`, {
@@ -2433,7 +2632,7 @@
           body: JSON.stringify({ audit_note: note })
         });
         closeDrawer();
-        showToast('Đã từ chối kỳ đối soát & lưu DB.', 'error');
+        showToast(dict.settleRejectedToast, 'error');
         await loadAdminDashboardData();
       } catch (err) {
         showToast(err.message, 'error');
@@ -2463,11 +2662,12 @@
     }
 
     async function submitProfitWithdraw() {
+      const dict = I18N[currentLocale] || I18N.vi;
       const bank = document.getElementById('profit-bank-name').value.trim();
       const acc = document.getElementById('profit-bank-acc').value.trim();
       const amount = Number(document.getElementById('profit-amount').value);
-      if (!bank || !acc) { showToast('Nhập tên ngân hàng và số tài khoản', 'error'); return; }
-      if (!amount || amount < 100000) { showToast('Số tiền tối thiểu 100,000 đ', 'error'); return; }
+      if (!bank || !acc) { showToast(dict.fundWithdrawValidBank, 'error'); return; }
+      if (!amount || amount < 100000) { showToast(dict.fundWithdrawValidAmount, 'error'); return; }
       try {
         const res = await apiFetch('/admin/platform-fund/withdraw', {
           method: 'POST',
@@ -2541,18 +2741,19 @@
       withdrawMerchantId = null;
     }
     async function submitWithdrawRequest() {
+      const dict = I18N[currentLocale] || I18N.vi;
       const bank = document.getElementById('withdraw-bank-name').value.trim();
       const acc = document.getElementById('withdraw-bank-acc').value.trim();
       const amount = Number(document.getElementById('withdraw-amount-input').value);
-      if (!bank || !acc) { showToast('Vui lòng nhập tên ngân hàng và số tài khoản', 'error'); return; }
-      if (!amount || amount < 100000) { showToast('Số tiền rút tối thiểu 100,000 đ', 'error'); return; }
+      if (!bank || !acc) { showToast(dict.withdrawValidBank, 'error'); return; }
+      if (!amount || amount < 100000) { showToast(dict.withdrawValidAmount, 'error'); return; }
       try {
         const res = await apiFetch('/admin/withdraw-requests/submit', {
           method: 'POST',
           body: JSON.stringify({ merchant_id: withdrawMerchantId, bank_name: bank, bank_account: acc, amount })
         });
         closeWithdrawModal();
-        showToast(`✅ ${res.data?.message || 'Đã gửi yêu cầu rút tiền thành công!'}`);
+        showToast(`✅ ${res.data?.message || dict.withdrawRefreshedToast}`);
         await loadPortalData();
       } catch (err) {
         showToast(err.message, 'error');
@@ -2561,10 +2762,11 @@
 
     // ==================== WITHDRAW REQUESTS ====================
     async function loadWithdrawRequests() {
+      const dict = I18N[currentLocale] || I18N.vi;
       try {
         const res = await apiFetch('/admin/withdraw-requests');
         renderWithdrawRequests(res.data || []);
-        showToast('Đã làm mới danh sách yêu cầu rút tiền!');
+        showToast(dict.withdrawRefreshedToast);
       } catch (err) {
         showToast(err.message, 'error');
       }
@@ -2604,11 +2806,12 @@
     }
 
     async function approveWithdraw(id, btn) {
+      const dict = I18N[currentLocale] || I18N.vi;
       btn.disabled = true;
-      btn.textContent = 'Đang xử lý...';
+      btn.textContent = dict.withdrawProcessingLabel;
       try {
         await apiFetch(`/admin/withdraw-requests/${id}/approve`, { method: 'POST' });
-        showToast('Đã duyệt giải ngân thành công! Tiền sẽ được chuyển trong 1-2 ngày làm việc.');
+        showToast(dict.withdrawApprovedToast);
         await loadWithdrawRequests();
       } catch (err) {
         showToast(err.message, 'error');
@@ -2632,11 +2835,12 @@
     }
 
     async function adjustWallet(type) {
+      const dict = I18N[currentLocale] || I18N.vi;
       const userId = document.getElementById('wallet-user-id').value;
       const amount = Number(document.getElementById('wallet-amount').value);
       const note = document.getElementById('wallet-note').value.trim();
       if (!amount || amount < 10000) {
-        showToast('Số tiền tối thiểu 10,000 đ', 'error');
+        showToast(dict.walletMinAmountToast, 'error');
         return;
       }
       try {
@@ -2645,7 +2849,7 @@
           body: JSON.stringify({ amount, type, note })
         });
         closeWalletModal();
-        showToast(`${type === 'TOPUP' ? 'Nạp' : 'Rút'} ${amount.toLocaleString('vi-VN')} đ thành công! Số dư mới: ${Number(res.data.newBalance).toLocaleString('vi-VN')} đ`);
+        showToast(dict.walletAdjustedFmt(type, Number(res.data.amount), Number(res.data.newBalance)));
         await loadAdminDashboardData();
       } catch (err) {
         showToast(err.message, 'error');

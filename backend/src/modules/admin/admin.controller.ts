@@ -101,6 +101,16 @@ export class AdminController {
     }
   }
 
+  async deletePackage(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params.id as string;
+      const data = await adminService.deletePackage(req.user?.userId, id);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async getCommissionRules(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const data = await adminService.getCommissionRules();
@@ -172,6 +182,16 @@ export class AdminController {
     try {
       const id = req.params.id as string;
       const data = await adminService.transitionSettlementBatch(req.user?.userId, id, 'REJECTED', req.body?.audit_note);
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async deleteSettlement(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const id = req.params.id as string;
+      const data = await adminService.deleteSettlementBatch(req.user?.userId, id);
       res.json({ success: true, data });
     } catch (err) {
       next(err);
